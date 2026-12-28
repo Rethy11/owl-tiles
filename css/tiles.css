@@ -112,3 +112,24 @@
 .triple #prizeIcon{display:flex;gap:14px}
 .triple #prizeIcon svg{width:64px;height:64px}
 #reel b{font:italic 700 4.5rem 'Fraunces',serif;color:#b23a30}
+/* combo row */
+#comboRow{display:flex;align-items:center;gap:12px;width:100%;height:46px;flex:0 0 auto;position:relative;z-index:2}
+#comboRow .tag{margin:0;white-space:nowrap}
+#comboBar{flex:1;height:8px;margin-right:16px;border-radius:4px;background:#201a2c;overflow:hidden;opacity:0;transition:opacity .4s}
+#comboBar i{display:block;height:100%;transform-origin:left;transition:transform .1s linear;background:linear-gradient(90deg,#ff5fa8,#e8a33d)}
+.live #comboBar{opacity:1}
+#combo{position:relative;min-width:96px;text-align:center;transform-origin:right center;transition:scale .25s,opacity .25s;opacity:.55;pointer-events:none;color:#f4eee0}
+.live #combo{opacity:1}
+#comboBody{position:relative;display:block;line-height:1.05;font-family:'Fraunces',serif;font-style:italic;text-shadow:0 2px 0 #17131f,0 0 8px #17131f}
+#comboNum{display:block;font-size:1.4rem}
+#comboName{font-size:.72rem;font-weight:700;text-transform:uppercase}
+#combo[data-tier="1"]{color:#4fd6ff}#combo[data-tier="2"]{color:#ffb84d}#combo[data-tier="3"]{color:#ff5fa8}#combo[data-tier="4"]{color:#c59bff}
+#combo:not([data-tier="0"]) #comboBody{animation:cpulse .55s ease-in-out infinite alternate}
+#combo[data-tier="3"] #comboBody,#combo[data-tier="4"] #comboBody{animation:cpulse .4s ease-in-out infinite alternate,cwobble .3s ease-in-out infinite alternate}
+@keyframes cpulse{to{scale:1.14}}
+@keyframes cwobble{from{rotate:-6deg}to{rotate:6deg}}
+#comboHalo{display:none;position:absolute;left:50%;top:50%;width:84px;height:84px;translate:-50% -50%;border-radius:50%;background:conic-gradient(#e8a33d,#ff5fa8,#f4eee0,#4fd6ff,#e8a33d);-webkit-mask:radial-gradient(closest-side,transparent 45%,#000 70%,transparent);mask:radial-gradient(closest-side,transparent 45%,#000 70%,transparent);animation:turn 2.5s linear infinite}
+#combo[data-tier="2"] #comboHalo,#combo[data-tier="3"] #comboHalo,#combo[data-tier="4"] #comboHalo{display:block}
+.floater{position:fixed;z-index:40;translate:-50% -50%;pointer-events:none;white-space:nowrap;font:italic 700 1.6rem 'Fraunces',serif;text-shadow:0 2px 0 #17131f,0 0 6px #17131f,0 0 12px #17131f}
+.floater.big{font-size:3rem}
+@media (prefers-reduced-motion:reduce){#comboBody,#comboHalo{animation:none!important}}
