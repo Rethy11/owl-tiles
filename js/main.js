@@ -1,4 +1,4 @@
-[['hintBtn',hint],['shuffleBtn',shuffle],['undoBtn',undo],['newBtn',()=>newGame()],['dailyBtn',()=>newGame(true)],['playAgainBtn',()=>newGame(daily)],
+[['hintBtn',hint],['shuffleBtn',shuffle],['freezeBtn',freeze],['newBtn',()=>newGame()],['dailyBtn',()=>newGame(true)],['playAgainBtn',()=>newGame(daily)],
  ['stuckShuffleBtn',shuffle],['stuckNewBtn',()=>newGame()],['chestBtn',openChest],['chestDone',closeChest],['prizeBtn',closeChest],['helpBtn',showTutorial]].forEach(([id,fn])=>$(id).addEventListener('click',()=>{Sound.button();fn();}));
 document.querySelectorAll('[data-modal-dismiss]').forEach(b=>b.addEventListener('click',()=>b.closest('.overlay').classList.remove('show')));
 $('winOwlIcon').innerHTML=owlIconHTML('happy');
