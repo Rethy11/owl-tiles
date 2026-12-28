@@ -1,5 +1,5 @@
 /* The lock-and-chest jackpot. Each cleared board damages the lock by its score. */
-const LOCK_HP=15000,STAGE=LOCK_HP/3;
+const LOCK_HP=35000,STAGE=LOCK_HP/3;
 const CHEST_ART=(()=>{
   const rivets=pts=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff0b0" stroke="#7a4a12"/>`).join('');
   return `<svg viewBox="0 0 220 200" aria-hidden="true"><defs>
