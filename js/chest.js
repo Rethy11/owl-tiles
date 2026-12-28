@@ -1,5 +1,5 @@
 /* The lock-and-chest jackpot. Each cleared board damages the lock by its score. */
-const LOCK_HP=35000,STAGE=LOCK_HP/3;
+const LOCK_HP=15000,STAGE=LOCK_HP/3;
 const CHEST_ART=(()=>{
   const rivets=pts=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff0b0" stroke="#7a4a12"/>`).join('');
   return `<svg viewBox="0 0 220 200" aria-hidden="true"><defs>
@@ -27,6 +27,14 @@ const CHEST_ART=(()=>{
 const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?ms/4:ms));
 let chestPrize=null,chestBusy=false,chestHp=LOCK_HP;
 
+// 5% jackpot (7 of everything), 20% hints 2-5, 45% shuffles 2-3, 30% undos 2-5
+function rollChest(){
+  const r=Math.random(),between=(lo,hi)=>lo+(Math.random()*(hi-lo+1)|0);
+  if(r<.05)return [['hint',7],['shuffle',7],['undo',7]];
+  if(r<.25)return [['hint',between(2,5)]];
+  if(r<.70)return [['shuffle',between(2,3)]];
+  return [['undo',between(2,5)]];
+}
 // called on every cleared board; the reward is saved at once so closing early loses nothing
 function giveChest(points){
   // older saves counted 0-2 hits, so convert those; points past the break carry over
@@ -34,8 +42,9 @@ function giveChest(points){
   store('lockPts',broke?Math.min(sum-LOCK_HP,LOCK_HP-1):sum);
   chestPrize=null;
   if(broke){
-    const r=Math.random(),k=r<.6?'hint':r<.8?'shuffle':'undo',n=1+(Math.random()*(k==='hint'?5:3)|0);
-    addItem(k,n);updateInv();chestPrize={k,n};
+    chestPrize=rollChest();
+    for(const [k,n] of chestPrize)addItem(k,n);
+    updateInv();
   }
   showChest(before,total,points);
 }
@@ -78,7 +87,7 @@ function burst(n,shapes){
 async function openChest(){
   if(chestBusy||!chestPrize)return;
   chestBusy=true;$('chestBtn').disabled=true;
-  const o=$('chestOverlay'),stage=$('chestStage'),{k,n}=chestPrize,keys=Object.keys(ITEMS);
+  const o=$('chestOverlay'),stage=$('chestStage'),items=chestPrize,jackpot=items.length>1,keys=Object.keys(ITEMS);
   $('chestMsg').textContent='';o.classList.add('charging');const hum=Sound.bulbHumStart();Sound.blink();
   for(let i=0;i<9;i++){
     const a=3+i*2;
@@ -91,17 +100,18 @@ async function openChest(){
   // slot reel that slows down onto the prize
   const reel=$('reel');o.classList.add('rolling');
   for(let i=0;i<18;i++){
-    reel.innerHTML=ITEMS[i<17?keys[i%3]:k];Sound.reel(i);
+    reel.innerHTML=i<17?ITEMS[keys[i%3]]:jackpot?'<b>7</b>':ITEMS[items[0][0]];Sound.reel(i);
     reel.animate([{translate:'0 -40px',opacity:.2},{translate:'0 0',opacity:1}],90);
     await wait(80+i*i*.9);
   }
-  o.classList.remove('rolling');revealPrize(k,n);
+  o.classList.remove('rolling');revealPrize(items,jackpot);
 }
-function revealPrize(k,n){
-  const o=$('chestOverlay'),jackpot=k==='shuffle'&&n===3;
-  o.classList.add('prize');o.classList.toggle('jackpot',jackpot);
+function revealPrize(items,jackpot){
+  const o=$('chestOverlay');
+  o.classList.add('prize');o.classList.toggle('triple',items.length>1);o.classList.toggle('jackpot',jackpot);
   $('chestTitle').textContent=jackpot?'JACKPOT!':'';
-  $('prizeIcon').innerHTML=ITEMS[k];$('prizeText').textContent=`+${plural(k,n)}`;
+  $('prizeIcon').innerHTML=items.map(([k])=>ITEMS[k]).join('');
+  $('prizeText').textContent=items.length>1?'+7 of everything':`+${plural(...items[0])}`;
   Sound.collect();burst(40);chestBusy=false;$('prizeBtn').focus();
 }
 function showPrize(k,n){
@@ -111,6 +121,6 @@ function showPrize(k,n){
   $('chestTitle').textContent='';$('chestDone').hidden=true;
   o.className='overlay show open';
   Sound.glitchZap();Sound.jackpot();
-  revealPrize(k,n);
+  revealPrize([[k,n]],k==='shuffle'&&n===3);
 }
 function closeChest(){if(!chestBusy)$('chestOverlay').classList.remove('show');}
