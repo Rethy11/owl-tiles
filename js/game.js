@@ -59,7 +59,7 @@ function newGame(isDaily){
   lay.l.forEach((rects,z)=>rects.forEach(([x,y,c,r])=>{for(let j=0;j<r;j++)for(let i=0;i<c;i++)tiles.push({x:x+i*2,y:y+j*2,z});}));
   deal(tiles,fullSet().sort(()=>rand()-.5).slice(0,tiles.length/2));
   rand=Math.random;
-  history=[];picked=null;score=combo=secs=0;playing=true;
+  endCombo(false);history=[];picked=null;score=secs=0;playing=true;
   $('levelName').textContent='Level '+level;
   document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'));
   sizeBoard();
@@ -111,12 +111,10 @@ function tap(t){
   live().forEach(o=>o.hint=false);
   if(picked===t)picked=null;
   else if(picked&&key(picked.face)===key(t.face)){
-    const now=Date.now();combo=now-lastMatch<6000?combo+1:1;lastMatch=now;
-    const gain=100*Math.min(combo,5);score+=gain;
+    const gain=comboHit(t);score+=gain;
     t.gone=picked.gone=true;history.push({a:picked,b:t,gain});picked=null;
     Sound.owlPlace();
-    if(combo>=5){say('Super Combo ×'+combo);launchConfetti();}else if(combo>1)say('Combo ×'+combo);
-  }else{if(picked)combo=0;picked=t;Sound.button();}
+  }else{if(picked)endCombo(true);picked=t;Sound.button();}
   render();checkEnd();
 }
 // slide a free tile onto its match
@@ -129,7 +127,7 @@ function startSlide(e,b){
     if(Math.hypot(u.clientX-x,u.clientY-y)<12){b.style.translate='';return;}
     const hit=document.elementsFromPoint(u.clientX,u.clientY).find(el=>el.tile&&el!==b);
     if(hit&&key(hit.tile.face)===key(b.tile.face)&&isFree(hit.tile,live())){picked=b.tile;tap(hit.tile);}
-    else{combo=0;render();}
+    else{endCombo(true);render();}
   };
   b.onpointercancel=()=>render();
 }
@@ -137,7 +135,7 @@ function setRelax(on){store('relax',on);$('gameWrap').classList.toggle('relax',o
 function say(msg){const p=$('tipPopup');p.textContent=msg;p.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>p.classList.remove('show'),1400);}
 function checkEnd(){
   if(!live().length){
-    playing=false;history=[];$('undoBtn').disabled=true;
+    playing=false;endCombo(true);history=[];$('undoBtn').disabled=true;
     const key=daily?'best_daily':'best_'+(level-1)%LAYOUTS.length,best=store(key);
     const isBest=best==null||secs<best;if(isBest)store(key,secs);
     $('winStats').textContent=`Cleared in ${clock(secs)} with ${score} points.`;
@@ -148,7 +146,7 @@ function checkEnd(){
   }else if(!pairs().length){$('stuckOverlay').classList.add('show');}
 }
 function hint(){const p=pairs()[0];if(!p){$('stuckOverlay').classList.add('show');return;}if(p[0].hint||!spend('hint'))return;p[0].hint=p[1].hint=true;render();}
-function undo(){if(!history.length||!spend('undo'))return;const m=history.pop();m.a.gone=m.b.gone=false;score-=m.gain;combo=0;picked=null;render();}
+function undo(){if(!history.length||!spend('undo'))return;const m=history.pop();m.a.gone=m.b.gone=false;score-=m.gain;endCombo(false);picked=null;render();}
 function shuffle(){
   if(!spend('shuffle'))return;
   const set=live(),open={},faces=[];
@@ -157,7 +155,7 @@ function shuffle(){
     // the remaining shape cannot be cleared (e.g. a stack), so lay it flat
     set.forEach((t,i)=>{t.x=(i%8)*2;t.y=(i/8|0)*2;t.z=0;});deal(set,faces);history=[];
   }
-  picked=null;combo=0;$('stuckOverlay').classList.remove('show');sizeBoard();
+  picked=null;endCombo(true);$('stuckOverlay').classList.remove('show');sizeBoard();
 }
 const clock=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 setInterval(()=>{if(playing&&!document.hidden&&!document.querySelector('.overlay.show')&&$('gameWrap').classList.contains('revealed'))secs++;$('timer').textContent=clock(secs);},1000);
