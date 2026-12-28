@@ -144,12 +144,13 @@ function checkEnd(){
     $('winTitle').textContent=failed?'Challenge failed':'Board cleared';
     $('winOwlIcon').innerHTML=owlIconHTML(failed?'sad':'happy');
     $('playAgainBtn').textContent=failed?'Try again':'Next board';
+    const showCard=()=>{$('winOverlay').classList.add('show');if(failed)Sound.lose();else launchConfetti();};
     if(failed){
-      // no level up, best time, lock damage or chest; closing the card redeals this level
+      // no level up, best time or bonus chest, but the points still damage the lock
       $('winStats').textContent=`You scored ${score.toLocaleString()} of the ${target.toLocaleString()} points needed.`;
       $('newBestBadge').style.display='none';
       $('confettiLayer').innerHTML='';
-      $('winOverlay').classList.add('show');Sound.lose();
+      giveChest(score,false,showCard);
       return;
     }
     const key=daily?'best_daily':'best_'+(level-1)%LAYOUTS.length,best=store(key);
@@ -158,8 +159,15 @@ function checkEnd(){
     $('newBestBadge').style.display=isBest?'':'none';
     if(!daily){level++;store('level',level);}
     else{const won=new Set(store('trophies')||[]);won.add(new Date().toDateString());store('trophies',[...won]);$('winStats').textContent+=` Daily trophies: ${won.size} 🏆`;}
-    giveChest(score,challengeWon);
+    giveChest(score,challengeWon,showCard);
   }else if(!pairs().length){$('stuckOverlay').classList.add('show');}
+}
+// giving up on a stuck board: the points earned so far still damage the lock
+function abandonBoard(){
+  $('stuckOverlay').classList.remove('show');
+  if(!score){newGame(daily);return;}
+  playing=false;endCombo(false);
+  giveChest(score,false,()=>newGame(daily));
 }
 // lights up one tile of a free pair; finding its partner is up to the player
 function hint(){
