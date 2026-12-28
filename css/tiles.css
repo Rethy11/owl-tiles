@@ -103,3 +103,9 @@
 .halo{background:conic-gradient(#e8a33d,#ff5fa8,#f4eee0,#4fd6ff,#e8a33d)}
 .coin{width:18px;height:24px;margin:-12px -9px;border-radius:4px;background:radial-gradient(circle,#e8a33d 0 3px,#f4eee0 4px);box-shadow:2px 3px 0 #a8742c}
 .glint{position:absolute;width:8px;height:8px;border-radius:50%;background:#e8a33d;box-shadow:13px 0 0 #e8a33d,0 0 10px #e8a33d;pointer-events:none}
+/* jackpot text only for 3 shuffles, above the reward; animate transforms only */
+.open #chestTitle{font-size:2.4rem;animation:none}
+.jackpot #chestTitle{position:absolute;left:0;right:0;top:9%;z-index:4;pointer-events:none;font-size:3.4rem;animation:pop .7s ease-in-out infinite alternate}
+@keyframes pop{to{transform:scale(1.08)}}
+#prizeIcon{filter:none;animation:pop 1s ease-in-out infinite alternate;will-change:transform}
+.rays{width:160vmax;height:160vmax;will-change:transform}
