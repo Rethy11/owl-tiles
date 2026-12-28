@@ -144,7 +144,7 @@ function checkEnd(){
     $('newBestBadge').style.display=isBest?'':'none';
     if(!daily){level++;store('level',level);}
     else{const won=new Set(store('trophies')||[]);won.add(new Date().toDateString());store('trophies',[...won]);$('winStats').textContent+=` Daily trophies: ${won.size} 🏆`;}
-    giveChest(tiles.length===144?2:1);
+    giveChest(score);
   }else if(!pairs().length){$('stuckOverlay').classList.add('show');}
 }
 function hint(){const p=pairs()[0];if(!p){$('stuckOverlay').classList.add('show');return;}if(p[0].hint||!spend('hint'))return;p[0].hint=p[1].hint=true;render();}
