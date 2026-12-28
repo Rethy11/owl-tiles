@@ -137,14 +137,14 @@ function setRelax(on){store('relax',on);$('gameWrap').classList.toggle('relax',o
 function say(msg){const p=$('tipPopup');p.textContent=msg;p.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>p.classList.remove('show'),1400);}
 function checkEnd(){
   if(!live().length){
-    playing=false;history=[];$('undoBtn').disabled=true;giveChest();
+    playing=false;history=[];$('undoBtn').disabled=true;
     const key=daily?'best_daily':'best_'+(level-1)%LAYOUTS.length,best=store(key);
     const isBest=best==null||secs<best;if(isBest)store(key,secs);
     $('winStats').textContent=`Cleared in ${clock(secs)} with ${score} points.`;
     $('newBestBadge').style.display=isBest?'':'none';
     if(!daily){level++;store('level',level);}
     else{const won=new Set(store('trophies')||[]);won.add(new Date().toDateString());store('trophies',[...won]);$('winStats').textContent+=` Daily trophies: ${won.size} 🏆`;}
-    $('winOverlay').classList.add('show');launchConfetti();
+    giveChest(tiles.length===144?2:1);
   }else if(!pairs().length){$('stuckOverlay').classList.add('show');}
 }
 function hint(){const p=pairs()[0];if(!p){$('stuckOverlay').classList.add('show');return;}if(p[0].hint||!spend('hint'))return;p[0].hint=p[1].hint=true;render();}
