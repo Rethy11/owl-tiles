@@ -6,7 +6,7 @@ new ResizeObserver(sizeBoard).observe($('boardWrap'));
 renderMusicPanel();
 // the win card follows the chest, however the chest was closed
 let chestWasOpen=false;
-new MutationObserver(()=>{const open=$('chestOverlay').classList.contains('show');if(chestWasOpen&&!open){$('winOverlay').classList.add('show');launchConfetti();}chestWasOpen=open;}).observe($('chestOverlay'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{const open=$('chestOverlay').classList.contains('show');if(chestWasOpen&&!open&&$('chestOverlay').dataset.from!=='wheel'){$('winOverlay').classList.add('show');launchConfetti();}chestWasOpen=open;}).observe($('chestOverlay'),{attributes:true,attributeFilter:['class']});
 updateInv();
 new MutationObserver(()=>{if(!$('tutorialOverlay').classList.contains('show')&&$('gameWrap').classList.contains('revealed'))maybeWheel();}).observe($('tutorialOverlay'),{attributes:true,attributeFilter:['class']});
 $('relaxBtn').addEventListener('click',()=>setRelax(!store('relax')));
