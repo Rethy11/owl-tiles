@@ -25,18 +25,18 @@ const CHEST_ART=(()=>{
    <path class="c2" d="M134 108l-15 13 8 8-10 11 4 11M98 151l8-10M124 81l-7 11 9 5" fill="none" stroke="#201a2c" stroke-width="4"/></g></svg>`;
 })();
 const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?ms/4:ms));
-let chestPrize=null,chestBusy=false,chestHp=LOCK_HP;
+let chestPrize=null,bonusPrize=null,chestBusy=false,chestHp=LOCK_HP;
 
-// 5% jackpot (7 of everything), 20% hints 2-5, 45% shuffles 2-3, 30% undos 2-5
+// 5% jackpot (7 of everything), 20% hints 2-5, 45% shuffles 2-3, 30% freezes 2-5
 function rollChest(){
   const r=Math.random(),between=(lo,hi)=>lo+(Math.random()*(hi-lo+1)|0);
-  if(r<.05)return [['hint',7],['shuffle',7],['undo',7]];
+  if(r<.05)return [['hint',7],['shuffle',7],['freeze',7]];
   if(r<.25)return [['hint',between(2,5)]];
   if(r<.70)return [['shuffle',between(2,3)]];
-  return [['undo',between(2,5)]];
+  return [['freeze',between(2,5)]];
 }
 // called on every cleared board; the reward is saved at once so closing early loses nothing
-function giveChest(points){
+function giveChest(points,challengeWon){
   // older saves counted 0-2 hits, so convert those; points past the break carry over
   const before=store('lockPts')??(store('lockDmg')||0)*STAGE,sum=before+points,broke=sum>=LOCK_HP,total=Math.min(sum,LOCK_HP);
   store('lockPts',broke?Math.min(sum-LOCK_HP,LOCK_HP-1):sum);
@@ -44,6 +44,13 @@ function giveChest(points){
   if(broke){
     chestPrize=rollChest();
     for(const [k,n] of chestPrize)addItem(k,n);
+    updateInv();
+  }
+  // a beaten challenge level adds a guaranteed chest, shown after the lock sequence
+  bonusPrize=null;
+  if(challengeWon){
+    bonusPrize=rollChest();
+    for(const [k,n] of bonusPrize)addItem(k,n);
     updateInv();
   }
   showChest(before,total,points);
@@ -123,4 +130,20 @@ function showPrize(k,n){
   Sound.glitchZap();Sound.jackpot();
   revealPrize([[k,n]],k==='shuffle'&&n===3);
 }
-function closeChest(){if(!chestBusy)$('chestOverlay').classList.remove('show');}
+function showBonusChest(){
+  const stage=$('chestStage'),btn=$('chestBtn');
+  chestPrize=bonusPrize;bonusPrize=null;chestBusy=true;
+  stage.innerHTML=CHEST_ART;stage.dataset.dmg=3;
+  for(const id of ['lockPips','reel'])$(id).innerHTML='';
+  $('chestDone').hidden=true;
+  $('chestOverlay').className='overlay show broken';
+  $('chestTitle').textContent='Challenge chest!';$('chestMsg').textContent='TAP THE CHEST';
+  Sound.glitchZap();burst(30,true);
+  btn.disabled=false;
+  // brief lock-out so a double tap on the previous screen can't open this one
+  setTimeout(()=>{chestBusy=false;btn.focus();},500);
+}
+function closeChest(){
+  if(chestBusy)return;
+  if(bonusPrize)showBonusChest();else $('chestOverlay').classList.remove('show');
+}
