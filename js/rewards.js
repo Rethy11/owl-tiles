@@ -33,10 +33,3 @@ function maybeWheel(){
   setTimeout(()=>{w.style.transform=`rotate(${1800-(i*60+30)}deg)`;},300);
   setTimeout(()=>{$('wheelText').textContent=`You won ${plural(k,n)}!`;$('wheelBtn').disabled=false;updateInv();Sound.button();},4500);
 }
-let prize='';
-function giveChest(){
-  const r=Math.random(),k=r<.6?'hint':r<.8?'shuffle':'undo',n=1+(Math.random()*(k==='hint'?5:3)|0);
-  addItem(k,n);updateInv();prize=`${ITEMS[k]} +${plural(k,n)}`;
-  $('chestBtn').classList.remove('open');$('chestPrize').textContent='Tap the chest';
-}
-function openChest(){$('chestBtn').classList.add('open');$('chestPrize').innerHTML=prize;}
