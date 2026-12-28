@@ -1,5 +1,5 @@
 /* The lock-and-chest jackpot. Each cleared board damages the lock by its score. */
-const LOCK_HP=15000,STAGE=LOCK_HP/3;
+const LOCK_HP=35000,STAGE=LOCK_HP/3;
 const CHEST_ART=(()=>{
   const rivets=pts=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff0b0" stroke="#7a4a12"/>`).join('');
   return `<svg viewBox="0 0 220 200" aria-hidden="true"><defs>
@@ -85,8 +85,8 @@ async function openChest(){
     stage.animate([{rotate:'0deg',scale:1},{rotate:`-${a}deg`,scale:1+i*.02},{rotate:`${a}deg`},{rotate:'0deg',scale:1}],170);
     Sound.rise(i);await wait(230-i*14);
   }
-  if(hum)hum.stop(.15);o.classList.add('open');Sound.glitchZap();Sound.jackpot();burst(90);burst(30,true);
-  $('chestTitle').textContent='JACKPOT!';
+  if(hum)hum.stop(.15);o.classList.add('open');Sound.glitchZap();Sound.jackpot();burst(40);burst(12,true);
+  $('chestTitle').textContent='';
   await wait(900);
   // slot reel that slows down onto the prize
   const reel=$('reel');o.classList.add('rolling');
@@ -98,17 +98,19 @@ async function openChest(){
   o.classList.remove('rolling');revealPrize(k,n);
 }
 function revealPrize(k,n){
-  $('chestOverlay').classList.add('prize');
+  const o=$('chestOverlay'),jackpot=k==='shuffle'&&n===3;
+  o.classList.add('prize');o.classList.toggle('jackpot',jackpot);
+  $('chestTitle').textContent=jackpot?'JACKPOT!':'';
   $('prizeIcon').innerHTML=ITEMS[k];$('prizeText').textContent=`+${plural(k,n)}`;
-  Sound.collect();burst(70);chestBusy=false;$('prizeBtn').focus();
+  Sound.collect();burst(40);chestBusy=false;$('prizeBtn').focus();
 }
 function showPrize(k,n){
   const o=$('chestOverlay');
   o.dataset.from='wheel';
   for(const id of ['chestStage','lockPips','chestMsg','chestFx'])$(id).innerHTML='';
-  $('chestTitle').textContent='JACKPOT!';$('chestDone').hidden=true;
+  $('chestTitle').textContent='';$('chestDone').hidden=true;
   o.className='overlay show open';
-  Sound.glitchZap();Sound.jackpot();burst(90);burst(30,true);
+  Sound.glitchZap();Sound.jackpot();
   revealPrize(k,n);
 }
 function closeChest(){if(!chestBusy)$('chestOverlay').classList.remove('show');}
