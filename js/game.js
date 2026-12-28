@@ -1,17 +1,17 @@
 /* Owl Tiles: mahjong solitaire. Positions are in half-tile units. */
 // each layer: [x, y, columns, rows]
 const LAYOUTS=[
- {name:'Nest',l:[[[2,0,6,6]],[[4,2,4,4]],[[6,4,2,2]]]},
- {name:'Twin Towers',l:[[[0,0,8,7]],[[1,2,2,5],[11,2,2,5]],[[2,3,1,4],[12,3,1,4]]]},
- {name:'Skyline',l:[[[0,0,8,8]],[[2,2,6,6]],[[4,4,4,4]],[[6,6,2,2]]]},
- {name:'Rooftop',l:[[[0,0,8,10]],[[2,2,6,8]],[[4,7,4,3]],[[6,8,2,2]]]}];
+ {l:[[[2,0,6,6]],[[4,2,4,4]],[[6,4,2,2]]]},
+ {l:[[[0,0,8,7]],[[1,2,2,5],[11,2,2,5]],[[2,3,1,4],[12,3,1,4]]]},
+ {l:[[[0,0,8,8]],[[2,2,6,6]],[[4,4,4,4]],[[6,6,2,2]]]},
+ {l:[[[0,0,8,10]],[[2,2,6,8]],[[4,7,4,3]],[[6,8,2,2]]]}];
 const $=id=>document.getElementById(id);
 // faces: 0-8 dots, 9-17 bamboo, 18-26 characters, 27-30 winds, 31-33 dragons, 34-37 flowers, 38-41 seasons (owls)
-const CN='一二三四五六七八九',HONOR='東南西北中發白',FLOWERS=['🌸','🌷','🌼','🌻'];
-const key=f=>f<34?f:f<38?'F':'S';
+const CN='一二三四五六七八九',HONOR='東南西北中發';
+const key=f=>f;
 // the classic 144-tile set as 72 matching pairs
-const fullSet=()=>[...Array(34)].flatMap((_,f)=>[[f,f],[f,f]]).concat([[34,35],[36,37],[38,39],[40,41]]);
-function faceName(f){return f<27?(f%9+1)+' '+['dots','bamboo','characters'][f/9|0]:f<34?['East','South','West','North','Red dragon','Green dragon','White dragon'][f-27]:f<38?'Flower':'Season owl';}
+const fullSet=()=>[...Array(39).keys()].flatMap(f=>f>=34&&f<38?[[f,f]]:[[f,f],[f,f]]);
+function faceName(f){return f<27?(f%9+1)+' '+['moons','bamboo','characters'][f/9|0]:['East','South','West','North','Red dragon','Green dragon','Window','Blossom','Daisy','Tulip','Lotus','Owl'][f-27];}
 let originX=0,tiles=[],history=[],picked=null,level=1,daily=false,score=0,combo=0,lastMatch=0,secs=0,playing=false,rand=Math.random;
 
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('owltiles_'+k));localStorage.setItem('owltiles_'+k,JSON.stringify(v));}catch(e){return null;}}
@@ -60,7 +60,7 @@ function newGame(isDaily){
   deal(tiles,fullSet().sort(()=>rand()-.5).slice(0,tiles.length/2));
   rand=Math.random;
   history=[];picked=null;score=combo=secs=0;playing=true;
-  $('levelName').textContent=(daily?'Daily':'Level '+level)+' · '+lay.name;
+  $('levelName').textContent='Level '+level;
   document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'));
   sizeBoard();
 }
@@ -72,31 +72,42 @@ function sizeBoard(){
   const g=$('grid');g.style.cssText=`width:${maxX/2*w}px;height:${maxY/2*w*1.28}px;--w:${w}px`;
   render();
 }
+const art=body=>`<svg viewBox="0 0 40 40">${body}</svg>`;
+const petals=(n,rx,fill,mid)=>[...Array(n)].map((_,i)=>`<ellipse cx="20" cy="10" rx="${rx}" ry="9" fill="${fill}" stroke="#4a3f63" transform="rotate(${i*360/n} 20 20)"/>`).join('')+`<circle cx="20" cy="20" r="5" fill="${mid}"/>`;
+const FLOWER=[petals(5,7,'#ef7fa8','#ffd36b'),petals(12,2.8,'#ffc23d','#7a4a1e'),
+ '<path d="M20 25v14M20 36q-9 0-11-9 9 0 11 9" stroke="#2e7d5f" stroke-width="3" fill="#4fa37f"/><path d="M8 5l7 7 5-10 5 10 7-7q3 21-12 21T8 5z" fill="#9b4fc0" stroke="#4a3f63"/>',
+ '<path d="M20 4q11 13 0 27Q9 17 20 4zM4 14q17 1 16 19Q4 32 4 14zM36 14q-17 1-16 19 16-1 16-19z" fill="#4fb6d6" stroke="#2c2440" stroke-width="1.500"/><path d="M6 37h28" stroke="#2e7d5f" stroke-width="3"/>'];
+const MOON=art('<path d="M26 4a17 17 0 1 0 10 26A14 14 0 0 1 26 4z" fill="#35518f"/>');
+const BAMBOO=art('<path d="M17 3v34" stroke="#2e7d5f" stroke-width="8" stroke-dasharray="10 2"/><path d="M21 17q5-12 16-11-4 12-16 11zM21 29q9-6 15 2-9 6-15-2z" fill="#4fa37f"/>');
+const WINDOW=art('<rect x="6" y="3" width="28" height="34" rx="4" fill="#ffd36b" stroke="#35518f" stroke-width="4"/><path d="M20 3v34M6 20h28" stroke="#35518f" stroke-width="3"/>');
 function faceHTML(f){
-  if(f>=38)return `<span class="face" style="filter:hue-rotate(${(f-38)*90}deg)">${owlIconHTML()}</span>`;
-  if(f>=34)return `<span class="face">${FLOWERS[f-34]}</span>`;
-  if(f>=27)return `<span class="face honor h${f-27}">${f===33?'▢':HONOR[f-27]}</span>`;
+  if(f===38)return `<span class="face">${owlIconHTML()}</span>`;
+  if(f>=34)return `<span class="face">${art(FLOWER[f-34])}</span>`;
+  if(f===33)return `<span class="face">${WINDOW}</span>`;
+  if(f>=27)return `<span class="face honor h${f-27}">${HONOR[f-27]}</span>`;
   const n=f%9,suit=f/9|0;
-  return `<span class="face suit${suit}"><b>${suit===2?CN[n]:n+1}</b><i>${['●','竹','萬'][suit]}</i></span>`;
+  return `<span class="face suit${suit}"><b>${suit===2?CN[n]:n+1}</b><i>${[MOON,BAMBOO,'萬'][suit]}</i></span>`;
 }
 function render(){
   const set=live(),w=parseFloat($('grid').style.getPropertyValue('--w')),g=$('grid');
   g.innerHTML='';
   set.forEach(t=>{
     const b=document.createElement('button'),free=isFree(t,set);
-    b.className='tile-btn'+(free?'':' blocked')+(t===picked?' picked':'')+(t.hint?' hint':'');
-    b.style.cssText=`left:${(t.x-originX)*w/2-t.z*4}px;top:${t.y*w*.64-t.z*5}px;z-index:${t.z*1000+t.y*20+t.x}`;
+    b.className='tile-btn'+(t===picked?' picked':'')+(t.hint?' hint':'');
+    b.style.cssText=`left:${(t.x-originX)*w/2-t.z*4}px;top:${t.y*w*.64-t.z*6}px;z-index:${t.z*1000+t.y*20+t.x}`;
     b.innerHTML=faceHTML(t.face);
     b.setAttribute('aria-label',faceName(t.face)+(free?'':', blocked'));
-    b.onclick=()=>tap(t);
-    b.tile=t;b.onpointerdown=e=>startSlide(e,b);
+    b.tile=t;
+    if(free){b.onclick=()=>tap(t);b.onpointerdown=e=>startSlide(e,b);}
+    else{b.onpointerdown=()=>refuse(b);b.onclick=e=>{if(!e.detail)refuse(b);};}
     g.appendChild(b);
   });
   $('tilesLeft').textContent=set.length;$('score').textContent=score;
   $('undoBtn').disabled=!history.length;
 }
+function refuse(b){Sound.owlRemove();b.animate([{translate:'0 0'},{translate:'-6px 0'},{translate:'6px 0'},{translate:'-4px 0'},{translate:'0 0'}],280);}
 function tap(t){
-  if(!isFree(t,live())){Sound.owlRemove();const el=[...$('grid').children].find(c=>c.tile===t);if(el)el.animate([{translate:'-4px 0'},{translate:'4px 0'},{translate:'0 0'}],200);return;}
+  if(!isFree(t,live()))return;
   live().forEach(o=>o.hint=false);
   if(picked===t)picked=null;
   else if(picked&&key(picked.face)===key(t.face)){
@@ -110,7 +121,6 @@ function tap(t){
 }
 // slide a free tile onto its match
 function startSlide(e,b){
-  if(!isFree(b.tile,live()))return;
   const x=e.clientX,y=e.clientY;
   b.setPointerCapture(e.pointerId);
   b.onpointermove=m=>{b.style.translate=`${m.clientX-x}px ${m.clientY-y}px`;b.style.zIndex=99999;};
@@ -127,7 +137,7 @@ function setRelax(on){store('relax',on);$('gameWrap').classList.toggle('relax',o
 function say(msg){const p=$('tipPopup');p.textContent=msg;p.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>p.classList.remove('show'),1400);}
 function checkEnd(){
   if(!live().length){
-    playing=false;
+    playing=false;history=[];$('undoBtn').disabled=true;giveChest();
     const key=daily?'best_daily':'best_'+(level-1)%LAYOUTS.length,best=store(key);
     const isBest=best==null||secs<best;if(isBest)store(key,secs);
     $('winStats').textContent=`Cleared in ${clock(secs)} with ${score} points.`;
@@ -137,9 +147,10 @@ function checkEnd(){
     $('winOverlay').classList.add('show');launchConfetti();
   }else if(!pairs().length){$('stuckOverlay').classList.add('show');}
 }
-function hint(){const p=pairs()[0];if(!p){$('stuckOverlay').classList.add('show');return;}p[0].hint=p[1].hint=true;render();}
-function undo(){const m=history.pop();if(!m)return;m.a.gone=m.b.gone=false;score-=m.gain;combo=0;picked=null;render();}
+function hint(){const p=pairs()[0];if(!p){$('stuckOverlay').classList.add('show');return;}if(p[0].hint||!spend('hint'))return;p[0].hint=p[1].hint=true;render();}
+function undo(){if(!history.length||!spend('undo'))return;const m=history.pop();m.a.gone=m.b.gone=false;score-=m.gain;combo=0;picked=null;render();}
 function shuffle(){
+  if(!spend('shuffle'))return;
   const set=live(),open={},faces=[];
   set.forEach(t=>{const k=key(t.face);if(k in open){faces.push([open[k],t.face]);delete open[k];}else open[k]=t.face;});
   if(!deal(set,faces)){
@@ -152,4 +163,4 @@ const clock=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 setInterval(()=>{if(playing&&!document.hidden&&!document.querySelector('.overlay.show')&&$('gameWrap').classList.contains('revealed'))secs++;$('timer').textContent=clock(secs);},1000);
 function hasTutorialBeenSeen(){return !!store('tutorial');}
 function showTutorial(){$('tutorialOverlay').classList.add('show');store('tutorial',1);}
-function onGameRevealed(){sizeBoard();}
+function onGameRevealed(){sizeBoard();maybeWheel();}
