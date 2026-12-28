@@ -1,4 +1,4 @@
-#boardWrap{flex:1 1 0;min-height:55vh;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+#boardWrap{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
 #grid{position:relative;display:block;touch-action:manipulation}
 .tile-btn{position:absolute;width:var(--w);height:calc(var(--w)*1.28);padding:0;border:1px solid var(--line-strong);border-radius:7px;background:var(--ink);box-shadow:3px 4px 0 var(--accent-dim),5px 7px 8px #0007;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .tile-btn .face{font-size:calc(var(--w)*.62);line-height:1;width:80%;text-align:center;pointer-events:none}
@@ -14,3 +14,8 @@
 .tile-btn .suit0{color:#1f5f8b}.tile-btn .suit1{color:#2e7d4f}.tile-btn .suit2,.tile-btn .h4{color:#b23a30}
 .tile-btn .h5{color:#2e7d4f}.tile-btn .h6{color:#1f5f8b}
 .relax .statbar span:not(:nth-child(2)),.relax #score{visibility:hidden}
+/* keep tile stacking inside the board, below dialogs */
+#grid{isolation:isolate;z-index:0}
+/* compact header so the board gets more height */
+#gameWrap header .eyes,#gameWrap header .tag{display:none}
+#gameWrap header h1{font-size:1.5rem}
