@@ -12,7 +12,7 @@ const key=f=>f;
 // the classic 144-tile set as 72 matching pairs
 const fullSet=()=>[...Array(39).keys()].flatMap(f=>f>=34&&f<38?[[f,f]]:[[f,f],[f,f]]);
 function faceName(f){return f<27?(f%9+1)+' '+['moons','bamboo','characters'][f/9|0]:['East','South','West','North','Red dragon','Green dragon','Window','Blossom','Daisy','Tulip','Lotus','Owl'][f-27];}
-let originX=0,tiles=[],history=[],picked=null,level=1,daily=false,score=0,combo=0,lastMatch=0,secs=0,playing=false,rand=Math.random;
+let originX=0,tiles=[],picked=null,level=1,daily=false,target=0,score=0,combo=0,lastMatch=0,secs=0,playing=false,rand=Math.random;
 
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('owltiles_'+k));localStorage.setItem('owltiles_'+k,JSON.stringify(v));}catch(e){return null;}}
 function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -59,8 +59,12 @@ function newGame(isDaily){
   lay.l.forEach((rects,z)=>rects.forEach(([x,y,c,r])=>{for(let j=0;j<r;j++)for(let i=0;i<c;i++)tiles.push({x:x+i*2,y:y+j*2,z});}));
   deal(tiles,fullSet().sort(()=>rand()-.5).slice(0,tiles.length/2));
   rand=Math.random;
-  endCombo(false);history=[];picked=null;score=secs=0;playing=true;
+  endCombo(false);thaw();picked=null;score=secs=0;playing=true;
   $('levelName').textContent='Level '+level;
+  // every 10th level is a challenge: reach the target score to pass
+  target=!daily&&level%10===0?challengeTarget(tiles.length/2):0;
+  $('challengeRow').hidden=!target;
+  $('challengeRow').textContent=target?`Challenge: Score ${target.toLocaleString()} to beat the level!`:'';
   document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'));
   sizeBoard();
 }
@@ -103,18 +107,18 @@ function render(){
     g.appendChild(b);
   });
   $('tilesLeft').textContent=set.length;$('score').textContent=score;
-  $('undoBtn').disabled=!history.length;
+  $('freezeBtn').disabled=frozen;
 }
 function refuse(b){Sound.owlRemove();b.animate([{translate:'0 0'},{translate:'-6px 0'},{translate:'6px 0'},{translate:'-4px 0'},{translate:'0 0'}],280);}
 function tap(t){
   if(!isFree(t,live()))return;
-  live().forEach(o=>o.hint=false);
   if(picked===t)picked=null;
   else if(picked&&key(picked.face)===key(t.face)){
-    const gain=comboHit(t);score+=gain;
-    t.gone=picked.gone=true;history.push({a:picked,b:t,gain});picked=null;
+    score+=comboHit(t);
+    t.gone=picked.gone=true;picked=null;
+    tiles.forEach(o=>o.hint=false);
     Sound.owlPlace();
-  }else{if(picked)endCombo(true);picked=t;Sound.button();}
+  }else{picked=t;Sound.button();}
   render();checkEnd();
 }
 // slide a free tile onto its match
@@ -127,7 +131,7 @@ function startSlide(e,b){
     if(Math.hypot(u.clientX-x,u.clientY-y)<12){b.style.translate='';return;}
     const hit=document.elementsFromPoint(u.clientX,u.clientY).find(el=>el.tile&&el!==b);
     if(hit&&key(hit.tile.face)===key(b.tile.face)&&isFree(hit.tile,live())){picked=b.tile;tap(hit.tile);}
-    else{endCombo(true);render();}
+    else render();
   };
   b.onpointercancel=()=>render();
 }
@@ -135,27 +139,44 @@ function setRelax(on){store('relax',on);$('gameWrap').classList.toggle('relax',o
 function say(msg){const p=$('tipPopup');p.textContent=msg;p.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>p.classList.remove('show'),1400);}
 function checkEnd(){
   if(!live().length){
-    playing=false;endCombo(true);history=[];$('undoBtn').disabled=true;
+    playing=false;endCombo(true);
+    const failed=score<target,challengeWon=target>0&&!failed;
+    $('winTitle').textContent=failed?'Challenge failed':'Board cleared';
+    $('winOwlIcon').innerHTML=owlIconHTML(failed?'sad':'happy');
+    $('playAgainBtn').textContent=failed?'Try again':'Next board';
+    if(failed){
+      // no level up, best time, lock damage or chest; closing the card redeals this level
+      $('winStats').textContent=`You scored ${score.toLocaleString()} of the ${target.toLocaleString()} points needed.`;
+      $('newBestBadge').style.display='none';
+      $('confettiLayer').innerHTML='';
+      $('winOverlay').classList.add('show');Sound.lose();
+      return;
+    }
     const key=daily?'best_daily':'best_'+(level-1)%LAYOUTS.length,best=store(key);
     const isBest=best==null||secs<best;if(isBest)store(key,secs);
     $('winStats').textContent=`Cleared in ${clock(secs)} with ${score} points.`;
     $('newBestBadge').style.display=isBest?'':'none';
     if(!daily){level++;store('level',level);}
     else{const won=new Set(store('trophies')||[]);won.add(new Date().toDateString());store('trophies',[...won]);$('winStats').textContent+=` Daily trophies: ${won.size} 🏆`;}
-    giveChest(score);
+    giveChest(score,challengeWon);
   }else if(!pairs().length){$('stuckOverlay').classList.add('show');}
 }
-function hint(){const p=pairs()[0];if(!p){$('stuckOverlay').classList.add('show');return;}if(p[0].hint||!spend('hint'))return;p[0].hint=p[1].hint=true;render();}
-function undo(){if(!history.length||!spend('undo'))return;const m=history.pop();m.a.gone=m.b.gone=false;score-=m.gain;endCombo(false);picked=null;render();}
+// lights up one tile of a free pair; finding its partner is up to the player
+function hint(){
+  const p=pairs()[0];
+  if(!p){$('stuckOverlay').classList.add('show');return;}
+  if(live().some(t=>t.hint)||!spend('hint'))return;
+  p[0].hint=true;picked=null;render();
+}
 function shuffle(){
   if(!spend('shuffle'))return;
   const set=live(),open={},faces=[];
   set.forEach(t=>{const k=key(t.face);if(k in open){faces.push([open[k],t.face]);delete open[k];}else open[k]=t.face;});
   if(!deal(set,faces)){
     // the remaining shape cannot be cleared (e.g. a stack), so lay it flat
-    set.forEach((t,i)=>{t.x=(i%8)*2;t.y=(i/8|0)*2;t.z=0;});deal(set,faces);history=[];
+    set.forEach((t,i)=>{t.x=(i%8)*2;t.y=(i/8|0)*2;t.z=0;});deal(set,faces);
   }
-  picked=null;endCombo(true);$('stuckOverlay').classList.remove('show');sizeBoard();
+  set.forEach(t=>t.hint=false);picked=null;$('stuckOverlay').classList.remove('show');sizeBoard();
 }
 const clock=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 setInterval(()=>{if(playing&&!document.hidden&&!document.querySelector('.overlay.show')&&$('gameWrap').classList.contains('revealed'))secs++;$('timer').textContent=clock(secs);},1000);
