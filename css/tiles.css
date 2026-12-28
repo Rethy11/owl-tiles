@@ -3,7 +3,6 @@
 .tile-btn{position:absolute;width:var(--w);height:calc(var(--w)*1.28);padding:0;border:1px solid var(--line-strong);border-radius:7px;background:var(--ink);box-shadow:3px 4px 0 var(--accent-dim),5px 7px 8px #0007;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .tile-btn .face{font-size:calc(var(--w)*.62);line-height:1;width:80%;text-align:center;pointer-events:none}
 .tile-btn .face svg,.tile-btn .face img{width:100%;height:auto}
-.tile-btn.blocked{background:#aaa0ae}
 .tile-btn.picked{background:var(--accent)}
 .tile-btn.hint{outline:3px solid var(--good);background:#cdeadb}
 .toolbar{flex-wrap:wrap}
@@ -19,3 +18,21 @@
 /* compact header so the board gets more height */
 #gameWrap header .eyes,#gameWrap header .tag{display:none}
 #gameWrap header h1{font-size:1.5rem}
+/* lantern-lit tiles */
+.tile-btn{background:linear-gradient(155deg,#fffaf0,#e6d8c0);border:1px solid #6a5c8f;border-radius:9px;box-shadow:1px 2px 0 #e8a33d,2px 4px 0 #a8742c,3px 6px 0 #4a3f63,7px 13px 14px rgba(0,0,0,.85)}
+.tile-btn::before{content:"";position:absolute;inset:3px;border:1px solid #e8a33d99;border-radius:6px;pointer-events:none}
+.tile-btn.picked{background:linear-gradient(155deg,#ffd98c,#e8a33d)}
+.face b,.face.honor{font-family:'Fraunces',serif}
+.face i{width:52%;text-align:center}
+.face i svg{display:block;width:100%}
+.toolbar .btn svg{width:22px;height:22px;vertical-align:middle}
+.toolbar em{font-style:normal;font-weight:700;margin-left:4px;color:var(--accent)}
+.btn:disabled{opacity:.35;cursor:default}
+.wheel-box{position:relative;width:min(240px,62vw);margin:0 auto}
+.wheel-box::before{content:"▼";position:absolute;top:-10px;left:50%;translate:-50% 0;color:var(--ink);z-index:1}
+#wheel{transition:transform 4s cubic-bezier(.15,.7,.1,1)}
+.chest{background:none;border:0;width:96px;cursor:pointer}
+.chest .lid{transition:transform .35s;transform-origin:6px 24px}
+.chest.open .lid{transform:rotate(-24deg)}
+#chestPrize{margin-bottom:10px}
+#chestPrize svg{width:22px;height:22px;vertical-align:middle}
