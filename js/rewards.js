@@ -28,8 +28,9 @@ function maybeWheel(){
   if(store('wheel')===today||document.querySelector('.overlay.show'))return;
   const i=Math.random()*SLICES.length|0,[k,n]=SLICES[i],w=$('wheel');
   addItem(k,n);store('wheel',today);
-  drawWheel();$('wheelText').textContent='Spinning…';$('wheelBtn').disabled=true;
+  drawWheel();$('wheelText').textContent='Spinning…';$('wheelBtn').hidden=true;
   $('wheelOverlay').classList.add('show');
   setTimeout(()=>{w.style.transform=`rotate(${1800-(i*60+30)}deg)`;},300);
-  setTimeout(()=>{$('wheelText').textContent=`You won ${plural(k,n)}!`;$('wheelBtn').disabled=false;updateInv();Sound.button();},4500);
+  setTimeout(()=>{$('wheelText').textContent=`You won ${plural(k,n)}!`;updateInv();Sound.button();},4500);
+  setTimeout(()=>{$('wheelOverlay').classList.remove('show');showPrize(k,n);},5200);
 }
