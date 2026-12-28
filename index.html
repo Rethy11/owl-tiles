@@ -117,7 +117,7 @@
   <main id="gameMain" style="display:contents">
 
   <div class="statbar"><span>Time <span class="val" id="timer">00:00</span></span><span>Tiles <span class="val" id="tilesLeft">0</span></span><span>Score <span class="val best-val" id="score">0</span></span></div>
-  <div class="tag" id="levelName"></div>
+  <div id="comboRow"><div class="tag" id="levelName"></div><div id="comboBar" aria-hidden="true"><i></i></div><div id="combo" data-tier="0"><span id="comboHalo" aria-hidden="true"></span><span id="comboBody"><b id="comboNum">×0</b><small id="comboName">Combo</small></span></div></div>
   <div class="board" id="boardWrap"><div id="grid"></div><div class="tip-popup" id="tipPopup" role="status"></div></div>
   <div class="toolbar"><button class="btn" id="undoBtn">Undo</button><button class="btn" id="hintBtn">Hint</button><button class="btn" id="shuffleBtn">Shuffle</button><button class="btn" id="relaxBtn" hidden aria-pressed="false">Relax</button><button class="btn" id="dailyBtn" hidden disabled>Daily</button><button class="btn primary" id="newBtn" hidden>New</button></div>
   </main>
@@ -131,7 +131,7 @@
   </div>
 </div>
 
-<div class="overlay" id="tutorialOverlay"><div class="card" role="dialog" aria-modal="true" aria-label="How to play"><h2>How to play</h2><p>Tap two matching tiles, or slide one onto the other. Only identical tiles match. Hints, shuffles and undos are limited; win more from the daily wheel and level chests. A tile is free when nothing covers it and its left or right side is open. Clear the whole board. Quick matches in a row build a Super Combo. Relax hides the clock and score.</p><button class="btn primary" style="width:100%" data-modal-dismiss>Got it</button></div></div>
+<div class="overlay" id="tutorialOverlay"><div class="card" role="dialog" aria-modal="true" aria-label="How to play"><h2>How to play</h2><p>Tap two matching tiles, or slide one onto the other. Only identical tiles match. Hints, shuffles and undos are limited; win more from the daily wheel and level chests. A tile is free when nothing covers it and its left or right side is open. Clear the whole board. Quick matches in a row build a combo worth up to 5× points.</p><button class="btn primary" style="width:100%" data-modal-dismiss>Got it</button></div></div>
 <div class="overlay" id="stuckOverlay"><div class="card" role="dialog" aria-modal="true" aria-label="No moves left"><h2>No moves left</h2><p>Shuffle the remaining tiles, or close this and undo.</p><div style="display:flex;gap:8px"><button class="btn" style="width:100%" data-modal-dismiss>Close</button><button class="btn primary" style="width:100%" id="stuckShuffleBtn">Shuffle</button><button class="btn" style="width:100%" id="stuckNewBtn">New board</button></div></div></div>
 <div class="overlay" id="wheelOverlay"><div class="card" role="dialog" aria-modal="true" aria-label="Daily wheel"><h2>Daily wheel</h2><div class="wheel-box"><div id="wheel"></div></div><p id="wheelText" role="status"></p><button class="btn primary" style="width:100%" id="wheelBtn" data-modal-dismiss>Collect</button></div></div>
 <div class="overlay" id="winOverlay">
@@ -198,6 +198,7 @@
 <script src="js/audio/music.js"></script>
 <script src="js/game/sprites.js"></script>
 <script src="js/game.js"></script>
+<script src="js/combo.js"></script>
 <script src="js/rewards.js"></script>
 <script src="js/chest.js"></script>
 <script src="js/ui/confetti.js"></script>
