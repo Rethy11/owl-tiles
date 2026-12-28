@@ -79,3 +79,27 @@
 .coin{width:24px;height:24px;margin:-12px;border-radius:50%;background:radial-gradient(circle,#fff3b0 25%,#f2b134 30% 60%,#a86a10 65%,#ffd36b 70%)}
 .spark{font-size:1.6rem;color:#ffe27a}
 @media (prefers-reduced-motion:reduce){#chestOverlay *,#chestOverlay *::before{animation:none!important}}
+/* chest in the app's night-city language */
+#chestOverlay{background:radial-gradient(circle at 50% 55%,#362c4dcc,#17131ff2 75%)}
+.casino::before{border:3px solid #ff5fa8;box-shadow:0 0 14px #ff5fa8,inset 0 0 14px #4fd6ff;filter:none;animation:neon 4.2s infinite}
+.casino::after{content:"";position:absolute;inset:19px;border:2px solid #4fd6ff;border-radius:18px;box-shadow:0 0 10px #4fd6ff;pointer-events:none;animation:neon 5.1s 1.4s infinite}
+@keyframes neon{0%,43%,47%,100%{opacity:1}45%{opacity:.25}}
+#chestTitle,#prizeText{font-family:'Fraunces',serif;font-style:italic;font-weight:600;color:#f4eee0;text-shadow:0 0 6px #e8a33d,0 0 20px #ff5fa8}
+.open #chestTitle{animation:jack .7s ease-in-out infinite alternate,neon 2s infinite}
+@keyframes jack{to{scale:1.12;rotate:2deg;color:#ffd98c}}
+#chestMsg,#prizeBtn small{font-family:'Space Grotesk',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.rays{background:repeating-conic-gradient(#e8a33d44 0 9deg,transparent 9deg 22deg)}
+#chestStage{transform-origin:50% 90%}
+#chestOverlay:not(.broken) #chestStage{animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{50%{scale:1.025 .975}}
+.peek circle{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite ease-in-out}
+.peek circle+circle{animation-delay:.15s}
+.tube{fill:none;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px #f4eee0);animation:neon 3.6s infinite}
+.broken .lock{animation:glitchFade .7s steps(1) forwards}
+.open .lid{transform:translateY(-30px) scaleY(.5) rotate(-6deg)}
+#reel{border-color:#e8a33d;background:linear-gradient(155deg,#fffaf0,#e6d8c0);color:#201a2c;box-shadow:0 6px 0 #715a2b,0 0 28px #e8a33d}
+#prizeIcon{background:linear-gradient(155deg,#fffaf0,#e6d8c0);color:#201a2c;padding:14px 12px;border-radius:18px;box-shadow:0 7px 0 #e8a33d,0 12px 0 #715a2b,0 22px 30px #000c}
+#prizeIcon svg{display:block;width:104px;height:104px}
+.halo{background:conic-gradient(#e8a33d,#ff5fa8,#f4eee0,#4fd6ff,#e8a33d)}
+.coin{width:18px;height:24px;margin:-12px -9px;border-radius:4px;background:radial-gradient(circle,#e8a33d 0 3px,#f4eee0 4px);box-shadow:2px 3px 0 #a8742c}
+.glint{position:absolute;width:8px;height:8px;border-radius:50%;background:#e8a33d;box-shadow:13px 0 0 #e8a33d,0 0 10px #e8a33d;pointer-events:none}
