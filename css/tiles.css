@@ -109,3 +109,6 @@
 @keyframes pop{to{transform:scale(1.08)}}
 #prizeIcon{filter:none;animation:pop 1s ease-in-out infinite alternate;will-change:transform}
 .rays{width:160vmax;height:160vmax;will-change:transform}
+.triple #prizeIcon{display:flex;gap:14px}
+.triple #prizeIcon svg{width:64px;height:64px}
+#reel b{font:italic 700 4.5rem 'Fraunces',serif;color:#b23a30}
