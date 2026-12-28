@@ -1,0 +1,99 @@
+/* The lock-and-chest jackpot. Lock takes 3 damage; the largest board deals 2. */
+const LOCK_HP=3;
+const CHEST_ART=(()=>{
+  const rivets=pts=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff0b0" stroke="#7a4a12"/>`).join('');
+  return `<svg viewBox="0 0 220 200" aria-hidden="true"><defs>
+  <linearGradient id="cw" x2="0" y2="1"><stop offset="0" stop-color="#8a4fa8"/><stop offset="1" stop-color="#35204f"/></linearGradient>
+  <linearGradient id="cg" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#f2b134"/><stop offset="1" stop-color="#8a5510"/></linearGradient>
+  <radialGradient id="ci"><stop offset="0" stop-color="#fffbe0"/><stop offset=".6" stop-color="#ffc23d"/><stop offset="1" stop-color="#ffc23d" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="110" cy="186" rx="96" ry="12" fill="#000" opacity=".55"/>
+  <ellipse class="inner" cx="110" cy="96" rx="92" ry="34" fill="url(#ci)"/>
+  <g class="lid"><path d="M24 96V72Q30 30 110 28t86 44v24z" fill="url(#cw)" stroke="url(#cg)" stroke-width="7"/>
+   <path d="M62 36v60M158 36v60" stroke="url(#cg)" stroke-width="12"/>
+   <path d="M88 52l8-12 8 8h12l8-8 8 12q4 30-22 30T88 52z" fill="url(#cg)"/><circle cx="101" cy="60" r="7" fill="#201a2c"/><circle cx="119" cy="60" r="7" fill="#201a2c"/><path d="M106 69h8l-4 7z" fill="#201a2c"/>
+   ${rivets([[62,48],[62,80],[158,48],[158,80]])}</g>
+  <path d="M24 96h172v76q0 12-12 12H36q-12 0-12-12z" fill="url(#cw)" stroke="url(#cg)" stroke-width="7"/>
+  <path d="M30 126h160M30 154h160" stroke="#201a2c" stroke-width="2" opacity=".5"/>
+  <path d="M62 96v88M158 96v88M24 98h172" stroke="url(#cg)" stroke-width="12"/>
+  ${rivets([[34,98],[62,98],[158,98],[186,98],[62,140],[158,140],[62,174],[158,174]])}
+  <g class="lock"><path d="M94 112V98q0-18 16-18t16 18v14" fill="none" stroke="#d9d4e8" stroke-width="8"/>
+   <rect x="84" y="106" width="52" height="46" rx="10" fill="url(#cg)" stroke="#5a3708" stroke-width="3"/>
+   <circle cx="110" cy="124" r="7" fill="#201a2c"/><path d="M107 128h6l3 14h-12z" fill="#201a2c"/>
+   <path class="c1" d="M86 112l14 10-4 9 11 8" fill="none" stroke="#201a2c" stroke-width="3"/>
+   <path class="c2" d="M134 108l-15 13 8 8-10 11 4 11M98 151l8-10M124 81l-7 11 9 5" fill="none" stroke="#201a2c" stroke-width="4"/></g></svg>`;
+})();
+const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?ms/4:ms));
+let chestPrize=null,chestBusy=false,chestHp=LOCK_HP;
+
+// called on every cleared board; the reward is saved at once so closing early loses nothing
+function giveChest(dmg){
+  const before=store('lockDmg')||0,total=Math.min(LOCK_HP,before+dmg),broke=total>=LOCK_HP;
+  store('lockDmg',broke?0:total);
+  chestPrize=null;
+  if(broke){
+    const r=Math.random(),k=r<.6?'hint':r<.8?'shuffle':'undo',n=1+(Math.random()*(k==='hint'?5:3)|0);
+    addItem(k,n);updateInv();chestPrize={k,n};
+  }
+  showChest(before,total,dmg);
+}
+function lockState(d){
+  const c=$('chestStage');c.dataset.dmg=d;
+  $('lockPips').innerHTML=[0,1,2].map(i=>`<i class="${i<LOCK_HP-d?'full':''}"></i>`).join('');
+}
+async function showChest(before,total,dmg){
+  const o=$('chestOverlay'),stage=$('chestStage'),btn=$('chestBtn');
+  o.className='overlay show';chestBusy=true;
+  stage.innerHTML=CHEST_ART;lockState(before);
+  $('chestTitle').textContent=dmg>1?'Double damage!':'Hit the lock!';$('chestMsg').textContent='';
+  $('chestDone').hidden=true;btn.disabled=true;
+  await wait(700);
+  for(let d=before+1;d<=total;d++){
+    stage.animate([{translate:'0'},{translate:'-14px 4px'},{translate:'12px -3px'},{translate:'-7px'},{translate:'0'}],350);
+    lockState(d);Sound.conflict();burst(14,['💥','✦']);await wait(650);
+  }
+  if(chestPrize){
+    o.classList.add('broken');Sound.win();burst(30,['✦','★','🔩']);
+    $('chestTitle').textContent='Lock destroyed!';$('chestMsg').textContent='TAP THE CHEST';btn.disabled=false;
+  }else{
+    const left=LOCK_HP-total;
+    $('chestMsg').textContent=`${left} more damage to break it`;$('chestDone').hidden=false;
+  }
+  chestBusy=false;
+}
+function burst(n,shapes){
+  const layer=$('chestFx');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let i=0;i<n;i++){
+    const p=document.createElement('span'),coin=!shapes;
+    p.className=coin?'coin':'spark';if(!coin)p.textContent=shapes[i%shapes.length];
+    layer.appendChild(p);
+    const x=(Math.random()-.5)*innerWidth*1.1,up=-120-Math.random()*innerHeight*.4;
+    p.animate([{transform:'translate(0,0) rotateY(0)'},{transform:`translate(${x*.6}px,${up}px) rotateY(540deg)`,offset:.4},{transform:`translate(${x}px,${innerHeight*.6}px) rotateY(1440deg)`}],
+      {duration:1300+Math.random()*1200,delay:Math.random()*(coin?900:100),easing:'cubic-bezier(.3,.6,.6,1)',fill:'both'}).onfinish=()=>p.remove();
+  }
+}
+async function openChest(){
+  if(chestBusy||!chestPrize)return;
+  chestBusy=true;$('chestBtn').disabled=true;
+  const o=$('chestOverlay'),stage=$('chestStage'),{k,n}=chestPrize,keys=Object.keys(ITEMS);
+  $('chestMsg').textContent='';o.classList.add('charging');
+  for(let i=0;i<9;i++){
+    const a=3+i*2;
+    stage.animate([{rotate:'0deg',scale:1},{rotate:`-${a}deg`,scale:1+i*.02},{rotate:`${a}deg`},{rotate:'0deg',scale:1}],170);
+    Sound.button();await wait(230-i*14);
+  }
+  o.classList.add('open');Sound.win();burst(90);burst(30,['★','✦','💎']);
+  $('chestTitle').textContent='JACKPOT!';
+  await wait(900);
+  // slot reel that slows down onto the prize
+  const reel=$('reel');o.classList.add('rolling');
+  for(let i=0;i<18;i++){
+    reel.innerHTML=ITEMS[i<17?keys[i%3]:k];Sound.button();
+    reel.animate([{translate:'0 -40px',opacity:.2},{translate:'0 0',opacity:1}],90);
+    await wait(80+i*i*.9);
+  }
+  o.classList.remove('rolling');o.classList.add('prize');
+  $('prizeIcon').innerHTML=ITEMS[k];$('prizeText').textContent=`+${plural(k,n)}`;
+  Sound.win();burst(70);chestBusy=false;$('prizeBtn').focus();
+}
+function closeChest(){if(!chestBusy)$('chestOverlay').classList.remove('show');}
