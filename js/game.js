@@ -26,8 +26,8 @@ function isFree(t,set){
   }
   return !(left&&right);
 }
-// Assigns faces by removing free pairs from the full shape, so every deal is solvable.
-function deal(set,faces){
+// Classic deal: assigns faces by removing free pairs from the full shape, so every deal is solvable.
+function dealClassic(set,faces){
   for(let tries=0;tries<300;tries++){
     const rest=new Set(set),out=[];
     while(rest.size){
@@ -44,6 +44,15 @@ function deal(set,faces){
   }
   return false;
 }
+// The safe deal (dealSafe, in deal.js) is used for the daily puzzle, challenge levels and the first two games of each day.
+// A board counts as a game once its first pair is matched, so reloading or skipping it uses nothing up.
+let safe=false,counted=false;
+const gamesToday=()=>{const p=store('played');return p&&p.day===new Date().toDateString()?p.n:0;};
+const wantsSafe=()=>daily||level%10===0||gamesToday()<2;
+function countGame(){
+  if(counted)return;
+  counted=true;store('played',{day:new Date().toDateString(),n:gamesToday()+1});
+}
 const live=()=>tiles.filter(t=>!t.gone);
 function pairs(){
   const set=live(),seen={},out=[];
@@ -57,7 +66,11 @@ function newGame(isDaily){
   const lay=LAYOUTS[daily?2:(level-1)%LAYOUTS.length];
   tiles=[];
   lay.l.forEach((rects,z)=>rects.forEach(([x,y,c,r])=>{for(let j=0;j<r;j++)for(let i=0;i<c;i++)tiles.push({x:x+i*2,y:y+j*2,z});}));
-  deal(tiles,fullSet().sort(()=>rand()-.5).slice(0,tiles.length/2));
+  const draw=()=>fullSet().sort(()=>rand()-.5).slice(0,tiles.length/2);
+  safe=wantsSafe();counted=false;
+  // the safe deal may need a different set of pictures before it can lay one out
+  if(safe)while(!dealSafe(tiles,draw()));
+  else dealClassic(tiles,draw());
   rand=Math.random;
   endCombo(false);thaw();picked=null;score=secs=0;playing=true;
   $('levelName').textContent='Level '+level;
@@ -114,6 +127,7 @@ function tap(t){
   if(!isFree(t,live()))return;
   if(picked===t)picked=null;
   else if(picked&&key(picked.face)===key(t.face)){
+    countGame();
     score+=comboHit(t);
     t.gone=picked.gone=true;picked=null;
     tiles.forEach(o=>o.hint=false);
@@ -180,9 +194,13 @@ function shuffle(){
   if(!spend('shuffle'))return;
   const set=live(),open={},faces=[];
   set.forEach(t=>{const k=key(t.face);if(k in open){faces.push([open[k],t.face]);delete open[k];}else open[k]=t.face;});
+  // a shuffle keeps the method the board was dealt with
+  const deal=safe?dealSafe:dealClassic;
   if(!deal(set,faces)){
-    // the remaining shape cannot be cleared (e.g. a stack), so lay it flat
-    set.forEach((t,i)=>{t.x=(i%8)*2;t.y=(i/8|0)*2;t.z=0;});deal(set,faces);
+    // the remaining shape cannot be dealt (e.g. a stack), so lay it flat
+    set.forEach((t,i)=>{t.x=(i%8)*2;t.y=(i/8|0)*2;t.z=0;});
+    // last resort: gaps between the tiles leave every one of them free
+    if(!deal(set,faces)){set.forEach((t,i)=>{t.x=(i%4)*4;t.y=(i/4|0)*2;});deal(set,faces);}
   }
   set.forEach(t=>t.hint=false);picked=null;$('stuckOverlay').classList.remove('show');sizeBoard();
 }
