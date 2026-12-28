@@ -1,5 +1,5 @@
-/* The lock-and-chest jackpot. Lock takes 3 damage; the largest board deals 2. */
-const LOCK_HP=3;
+/* The lock-and-chest jackpot. Each cleared board damages the lock by its score. */
+const LOCK_HP=15000,STAGE=LOCK_HP/3;
 const CHEST_ART=(()=>{
   const rivets=pts=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff0b0" stroke="#7a4a12"/>`).join('');
   return `<svg viewBox="0 0 220 200" aria-hidden="true"><defs>
@@ -28,37 +28,38 @@ const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: 
 let chestPrize=null,chestBusy=false,chestHp=LOCK_HP;
 
 // called on every cleared board; the reward is saved at once so closing early loses nothing
-function giveChest(dmg){
-  const before=store('lockDmg')||0,total=Math.min(LOCK_HP,before+dmg),broke=total>=LOCK_HP;
-  store('lockDmg',broke?0:total);
+function giveChest(points){
+  // older saves counted 0-2 hits, so convert those; points past the break carry over
+  const before=store('lockPts')??(store('lockDmg')||0)*STAGE,sum=before+points,broke=sum>=LOCK_HP,total=Math.min(sum,LOCK_HP);
+  store('lockPts',broke?Math.min(sum-LOCK_HP,LOCK_HP-1):sum);
   chestPrize=null;
   if(broke){
     const r=Math.random(),k=r<.6?'hint':r<.8?'shuffle':'undo',n=1+(Math.random()*(k==='hint'?5:3)|0);
     addItem(k,n);updateInv();chestPrize={k,n};
   }
-  showChest(before,total,dmg);
+  showChest(before,total,points);
 }
-function lockState(d){
-  const c=$('chestStage');c.dataset.dmg=d;
-  $('lockPips').innerHTML=[0,1,2].map(i=>`<i class="${i<LOCK_HP-d?'full':''}"></i>`).join('');
+function lockState(pts){
+  $('chestStage').dataset.dmg=Math.floor(pts/STAGE);
+  const left=LOCK_HP-pts;
+  $('lockPips').innerHTML=[0,1,2].map(i=>{const p=Math.max(0,Math.min(1,left/STAGE-i))*100;return `<i style="background:linear-gradient(90deg,#ff5f6d ${p}%,#201a2c ${p}%)"></i>`;}).join('');
 }
-async function showChest(before,total,dmg){
+async function showChest(before,total,points){
   const o=$('chestOverlay'),stage=$('chestStage'),btn=$('chestBtn');
   o.className='overlay show';chestBusy=true;
   stage.innerHTML=CHEST_ART;lockState(before);
-  $('chestTitle').textContent=dmg>1?'Double damage!':'Hit the lock!';$('chestMsg').textContent='';
+  $('chestTitle').textContent=`${points.toLocaleString()} damage!`;$('chestMsg').textContent='';
   $('chestDone').hidden=true;btn.disabled=true;
   await wait(700);
-  for(let d=before+1;d<=total;d++){
+  for(let h=1;h<=3;h++){
     stage.animate([{translate:'0'},{translate:'-14px 4px'},{translate:'12px -3px'},{translate:'-7px'},{translate:'0'}],350);
-    lockState(d);Sound.lockHit();burst(14,true);await wait(650);
+    lockState(before+(total-before)*h/3);Sound.lockHit();burst(14,true);await wait(650);
   }
   if(chestPrize){
     o.classList.add('broken');Sound.glitchZap();burst(30,true);
     $('chestTitle').textContent='Lock destroyed!';$('chestMsg').textContent='TAP THE CHEST';btn.disabled=false;
   }else{
-    const left=LOCK_HP-total;
-    $('chestMsg').textContent=`${left} more damage to break it`;$('chestDone').hidden=false;
+    $('chestMsg').textContent=`${(LOCK_HP-total).toLocaleString()} points to break it`;$('chestDone').hidden=false;
   }
   chestBusy=false;
 }
