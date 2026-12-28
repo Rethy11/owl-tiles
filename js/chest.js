@@ -46,7 +46,7 @@ function lockState(pts){
 }
 async function showChest(before,total,points){
   const o=$('chestOverlay'),stage=$('chestStage'),btn=$('chestBtn');
-  o.className='overlay show';chestBusy=true;
+  o.dataset.from='board';o.className='overlay show';chestBusy=true;
   stage.innerHTML=CHEST_ART;lockState(before);
   $('chestTitle').textContent=`${points.toLocaleString()} damage!`;$('chestMsg').textContent='';
   $('chestDone').hidden=true;btn.disabled=true;
@@ -95,8 +95,20 @@ async function openChest(){
     reel.animate([{translate:'0 -40px',opacity:.2},{translate:'0 0',opacity:1}],90);
     await wait(80+i*i*.9);
   }
-  o.classList.remove('rolling');o.classList.add('prize');
+  o.classList.remove('rolling');revealPrize(k,n);
+}
+function revealPrize(k,n){
+  $('chestOverlay').classList.add('prize');
   $('prizeIcon').innerHTML=ITEMS[k];$('prizeText').textContent=`+${plural(k,n)}`;
   Sound.collect();burst(70);chestBusy=false;$('prizeBtn').focus();
+}
+function showPrize(k,n){
+  const o=$('chestOverlay');
+  o.dataset.from='wheel';
+  for(const id of ['chestStage','lockPips','chestMsg','chestFx'])$(id).innerHTML='';
+  $('chestTitle').textContent='JACKPOT!';$('chestDone').hidden=true;
+  o.className='overlay show open';
+  Sound.glitchZap();Sound.jackpot();burst(90);burst(30,true);
+  revealPrize(k,n);
 }
 function closeChest(){if(!chestBusy)$('chestOverlay').classList.remove('show');}
