@@ -32,7 +32,11 @@
   function setInertOutside(overlay, on){
     outsideTargets.forEach(el=>{ if(on) el.setAttribute('inert',''); else el.removeAttribute('inert'); });
     overlays.forEach(o=>{
-      if(o===overlay) return;
+      if(o===overlay){
+        // one dialog can replace another (wheel -> prize), so unlock the new one
+        if(on) o.removeAttribute('inert');
+        return;
+      }
       if(on) o.setAttribute('inert','');
       else if(!o.classList.contains('show')) o.removeAttribute('inert');
     });
