@@ -92,6 +92,16 @@ const Sound = (function(){
     reel(i){ thock({freq:PENTA[4+i%5], dur:0.06, gain:0.1, filterFreq:3000}); },
     jackpot(){ chord(PENTA.slice(2), {dur:0.5, gain:0.1, stagger:0.07, type:'triangle'}); setTimeout(()=> chord([523.25,659.25,783.99,1046.5], {dur:1.4, gain:0.1, stagger:0.02}), 650); },
     collect(){ chord([523.25,783.99,1046.5], {dur:0.35, gain:0.12, stagger:0.06}); },
+    // glassy crackle climbing upward as the ice forms
+    freeze(){
+      chord([1046.5,1318.51,1567.98,2093,2637.02], {dur:0.45, gain:0.07, stagger:0.06, filterFreq:6000});
+      for(let i=0;i<7;i++) setTimeout(()=> thock({freq:2400+Math.random()*1800, dur:0.03, gain:0.05, filterFreq:7000}), i*55);
+    },
+    // a crack, then shards tinkling down
+    shatter(){
+      thock({freq:170, dur:0.18, gain:0.26, type:'triangle', glide:-90});
+      for(let i=0;i<14;i++) setTimeout(()=> thock({freq:1500+Math.random()*2800, dur:0.07, gain:0.09*(1-i/18), type:'triangle', filterFreq:8000}), i*28);
+    },
     resetSlide(dir=1){ slideStep = 0; slideDir = dir; },
     owlPlace(){ thock({freq:196, dur:0.14, gain:0.24, type:'triangle', filterFreq:1400, glide:24}); },
     owlRemove(){ thock({freq:164, dur:0.1, gain:0.16, type:'triangle', filterFreq:1100, glide:-18, click:false}); },
