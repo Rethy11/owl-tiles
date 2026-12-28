@@ -4,6 +4,13 @@ const TIERS=[[1,'Combo',1,'#f4eee0'],[6,'Super!',1.5,'#4fd6ff'],[11,'Extreme!',2
 const COMBO_MS=6000,calm=matchMedia('(prefers-reduced-motion: reduce)');
 let comboLeft=0,comboTotal=0;
 const tierOf=n=>TIERS.reduce((t,x,i)=>n>=x[0]?i:t,0);
+const pointsAt=n=>100*TIERS[tierOf(n)][2];
+// challenge levels ask for 45% of a perfect run (every pair in one unbroken combo), to the nearest 100
+function challengeTarget(pairCount){
+  let max=0;
+  for(let n=1;n<=pairCount;n++)max+=pointsAt(n);
+  return Math.round(max*45/10000)*100;
+}
 function floatText(points,x,y,color,big){
   const s=document.createElement('span');
   s.className='floater'+(big?' big':'');s.textContent=`+${points.toLocaleString()}!`;
@@ -33,13 +40,17 @@ function pourTiles(){
 function comboHit(tile){
   if(!combo)comboTotal=0;
   combo++;comboLeft=COMBO_MS;
-  const t=tierOf(combo),gain=100*TIERS[t][2];
+  const t=tierOf(combo),gain=pointsAt(combo);
   comboTotal+=gain;drawCombo();
   const a=Math.min(2+combo*.5,11);
   if(!calm.matches)$('combo').animate([{translate:'0'},{translate:`${-a}px ${a/3}px`},{translate:`${a*.6}px ${-a/3}px`},{translate:'0'}],260);
   const el=[...$('grid').children].find(c=>c.tile===tile);
   if(el){const r=el.getBoundingClientRect();floatText(gain,r.left+r.width/2,r.top+r.height/2,TIERS[t][3]);}
   if(t===4)pourTiles();
+  if(frozen){
+    const r=el&&el.getBoundingClientRect();
+    shatterIce(r?r.left+r.width/2:innerWidth/2,r?r.top+r.height/2:innerHeight/2);
+  }
   return gain;
 }
 function endCombo(show){
@@ -48,7 +59,7 @@ function endCombo(show){
   combo=comboLeft=0;drawCombo();
 }
 setInterval(()=>{
-  if(!combo||document.hidden||document.querySelector('.overlay.show'))return;
+  if(!combo||frozen||document.hidden||document.querySelector('.overlay.show'))return;
   comboLeft-=100;
   $('comboBar').firstElementChild.style.transform=`scaleX(${Math.max(0,comboLeft/COMBO_MS)})`;
   if(comboLeft<=0)endCombo(true);
