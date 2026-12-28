@@ -86,6 +86,12 @@ const Sound = (function(){
   }
 
   return {
+    // chest sounds, built from the same thock and pentatonic scale as the rest
+    rise(i){ thock({freq:PENTA[i%PENTA.length], dur:0.16, gain:0.18, type:'triangle', filterFreq:2200}); },
+    lockHit(){ thock({freq:130, dur:0.24, gain:0.3, type:'triangle', glide:-60}); chord([659.25,880], {dur:0.14, gain:0.06}); },
+    reel(i){ thock({freq:PENTA[4+i%5], dur:0.06, gain:0.1, filterFreq:3000}); },
+    jackpot(){ chord(PENTA.slice(2), {dur:0.5, gain:0.1, stagger:0.07, type:'triangle'}); setTimeout(()=> chord([523.25,659.25,783.99,1046.5], {dur:1.4, gain:0.1, stagger:0.02}), 650); },
+    collect(){ chord([523.25,783.99,1046.5], {dur:0.35, gain:0.12, stagger:0.06}); },
     resetSlide(dir=1){ slideStep = 0; slideDir = dir; },
     owlPlace(){ thock({freq:196, dur:0.14, gain:0.24, type:'triangle', filterFreq:1400, glide:24}); },
     owlRemove(){ thock({freq:164, dur:0.1, gain:0.16, type:'triangle', filterFreq:1100, glide:-18, click:false}); },
