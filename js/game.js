@@ -12,7 +12,7 @@ const key=f=>f<34?f:f<38?'F':'S';
 // the classic 144-tile set as 72 matching pairs
 const fullSet=()=>[...Array(34)].flatMap((_,f)=>[[f,f],[f,f]]).concat([[34,35],[36,37],[38,39],[40,41]]);
 function faceName(f){return f<27?(f%9+1)+' '+['dots','bamboo','characters'][f/9|0]:f<34?['East','South','West','North','Red dragon','Green dragon','White dragon'][f-27]:f<38?'Flower':'Season owl';}
-let tiles=[],history=[],picked=null,level=1,daily=false,score=0,combo=0,lastMatch=0,secs=0,playing=false,rand=Math.random;
+let originX=0,tiles=[],history=[],picked=null,level=1,daily=false,score=0,combo=0,lastMatch=0,secs=0,playing=false,rand=Math.random;
 
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('owltiles_'+k));localStorage.setItem('owltiles_'+k,JSON.stringify(v));}catch(e){return null;}}
 function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -66,9 +66,9 @@ function newGame(isDaily){
 }
 function sizeBoard(){
   const box=$('boardWrap');if(!tiles.length||!box.clientWidth)return;
-  const maxX=Math.max(...tiles.map(t=>t.x))+2,maxY=Math.max(...tiles.map(t=>t.y))+2;
-  const h=box.clientHeight>200?box.clientHeight:innerHeight*.6;
-  const w=Math.min((box.clientWidth-16)/(maxX/2),(h-16)/(maxY/2*1.28),64);
+  const minX=Math.min(...tiles.map(t=>t.x)),maxX=-minX+Math.max(...tiles.map(t=>t.x))+2,maxY=Math.max(...tiles.map(t=>t.y))+2;
+  originX=minX;
+  const w=Math.min((box.clientWidth-30)/(maxX/2),(box.clientHeight-30)/(maxY/2*1.28),56);
   const g=$('grid');g.style.cssText=`width:${maxX/2*w}px;height:${maxY/2*w*1.28}px;--w:${w}px`;
   render();
 }
@@ -85,7 +85,7 @@ function render(){
   set.forEach(t=>{
     const b=document.createElement('button'),free=isFree(t,set);
     b.className='tile-btn'+(free?'':' blocked')+(t===picked?' picked':'')+(t.hint?' hint':'');
-    b.style.cssText=`left:${t.x*w/2-t.z*4}px;top:${t.y*w*.64-t.z*5}px;z-index:${t.z*1000+t.y*20+t.x}`;
+    b.style.cssText=`left:${(t.x-originX)*w/2-t.z*4}px;top:${t.y*w*.64-t.z*5}px;z-index:${t.z*1000+t.y*20+t.x}`;
     b.innerHTML=faceHTML(t.face);
     b.setAttribute('aria-label',faceName(t.face)+(free?'':', blocked'));
     b.onclick=()=>tap(t);
