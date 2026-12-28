@@ -13,5 +13,7 @@ $('relaxBtn').addEventListener('click',()=>setRelax(!store('relax')));
 setRelax(false);
 // with no New button, closing the win card moves on to the next board
 new MutationObserver(()=>{if(!$('winOverlay').classList.contains('show')&&!live().length)newGame();}).observe($('winOverlay'),{attributes:true,attributeFilter:['class']});
+// an untouched classic board left open overnight is redealt, so the new day starts with a safe one
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!safe&&!counted&&wantsSafe()&&!document.querySelector('.overlay.show'))newGame(daily);});
 level=store('level')||1;
 newGame();
