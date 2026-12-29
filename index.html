@@ -97,7 +97,6 @@
   <div class="eyes" id="titleEyes" aria-hidden="true"><span></span><span></span></div>
   <div class="title-main">
     <h1>Owl Tiles</h1>
-    <div class="tag">match the free tiles</div>
     <div class="tap-prompt">tap to play</div>
   </div>
   <div class="studio-credit" id="studioCredit">PLASTICINE GAMES</div>
@@ -120,7 +119,7 @@
   <main id="gameMain" style="display:contents">
 
   <div class="statbar"><span>Time <span class="val" id="timer">00:00</span></span><span>Tiles <span class="val" id="tilesLeft">0</span></span><span>Score <span class="val best-val" id="score">0</span></span></div>
-  <div id="comboRow"><button type="button" class="tag" id="levelName" aria-haspopup="dialog"></button><div id="comboBar" aria-hidden="true"><i></i></div><div id="combo" data-tier="0"><span id="comboHalo" aria-hidden="true"></span><span id="comboBody"><b id="comboNum">×0</b><small id="comboName">Combo</small></span></div></div>
+  <div id="comboRow"><button type="button" class="tag" id="levelName" aria-expanded="false" aria-controls="levelDrop"></button><div id="comboBar" aria-hidden="true"><i></i></div><div id="combo" data-tier="0"><span id="comboHalo" aria-hidden="true"></span><span id="comboBody"><b id="comboNum">×0</b><small id="comboName">Combo</small></span></div></div>
   <div id="challengeRow" hidden></div>
   <div class="board" id="boardWrap"><div id="grid"></div><div class="tip-popup" id="tipPopup" role="status"></div></div>
   <div class="toolbar"><button class="btn" id="freezeBtn">Freeze</button><button class="btn" id="hintBtn">Hint</button><button class="btn" id="shuffleBtn">Shuffle</button><button class="btn" id="relaxBtn" hidden aria-pressed="false">Relax</button><button class="btn" id="dailyBtn" hidden disabled>Daily</button><button class="btn primary" id="newBtn" hidden>New</button></div>
@@ -137,7 +136,7 @@
 
 <div class="overlay" id="tutorialOverlay"><div class="card" role="dialog" aria-modal="true" aria-label="How to play"><h2>How to play</h2><p>Tap two matching tiles, or slide one onto the other. Only identical tiles match. Hints, shuffles and freezes are limited; win more from the daily wheel and level chests. A hint shows one tile of a matching pair. Freeze stops the combo timer until your next match. A tile is free when nothing covers it and its left or right side is open. Clear the whole board. Quick matches in a row build a combo worth up to 5× points; it only resets when its timer runs out. Every 10th level is a challenge: reach the target score to pass.</p><button class="btn primary" style="width:100%" data-modal-dismiss>Got it</button></div></div>
 <div class="overlay" id="stuckOverlay"><div class="card" role="dialog" aria-modal="true" aria-label="No moves left"><h2>No moves left</h2><p>Shuffle the remaining tiles, or start a new board. Your points still damage the chest lock.</p><div style="display:flex;gap:8px"><button class="btn primary" style="width:100%" id="stuckShuffleBtn">Shuffle</button><button class="btn" style="width:100%" id="stuckNewBtn">New board</button></div></div></div>
-<div class="overlay" id="levelOverlay"><div class="card level-card" role="dialog" aria-modal="true" aria-label="Levels"><h2>Levels</h2><p id="levelEmpty">Beat a level to replay it here.</p><button type="button" class="btn primary" id="levelBack"></button><div id="levelList"></div><button type="button" class="btn" style="width:100%" data-modal-dismiss>Close</button></div></div>
+<div id="levelDrop" hidden><div id="levelPanel" role="group" aria-label="Levels"><button type="button" id="levelBack"></button><p id="levelEmpty">Beat a level to replay it here.</p><div id="levelList"></div></div></div>
 <div class="overlay" id="wheelOverlay"><div class="card" role="dialog" aria-modal="true" aria-label="Daily wheel"><h2>Daily wheel</h2><div class="wheel-box"><div id="wheel"></div></div><p id="wheelText" role="status"></p><button class="btn primary" style="width:100%" id="wheelBtn" data-modal-dismiss>Collect</button></div></div>
 <div class="overlay" id="winOverlay">
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
