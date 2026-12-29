@@ -44,11 +44,11 @@ function dealClassic(set,faces){
   }
   return false;
 }
-// The safe deal (dealSafe, in deal.js) is used for the daily puzzle, challenge levels and the first two games of each day.
+// The safe deal (dealSafe, in deal.js) is used for the daily puzzle, challenge levels and the first two games of each day, plus half of all other boards.
 // A board counts as a game once its first pair is matched, so reloading or skipping it uses nothing up.
 let safe=false,counted=false;
 const gamesToday=()=>{const p=store('played');return p&&p.day===new Date().toDateString()?p.n:0;};
-const wantsSafe=()=>daily||level%10===0||gamesToday()<2;
+const mustBeSafe=()=>daily||level%10===0||gamesToday()<2;
 function countGame(){
   if(counted)return;
   counted=true;store('played',{day:new Date().toDateString(),n:gamesToday()+1});
@@ -67,7 +67,7 @@ function newGame(isDaily){
   tiles=[];
   lay.l.forEach((rects,z)=>rects.forEach(([x,y,c,r])=>{for(let j=0;j<r;j++)for(let i=0;i<c;i++)tiles.push({x:x+i*2,y:y+j*2,z});}));
   const draw=()=>fullSet().sort(()=>rand()-.5).slice(0,tiles.length/2);
-  safe=wantsSafe();counted=false;
+  safe=mustBeSafe()||Math.random()<.5;counted=false;
   // the safe deal may need a different set of pictures before it can lay one out
   if(safe)while(!dealSafe(tiles,draw()));
   else dealClassic(tiles,draw());
