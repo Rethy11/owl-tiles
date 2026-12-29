@@ -5,6 +5,17 @@ const LAYOUTS=[
  {l:[[[0,0,8,7]],[[1,2,2,5],[11,2,2,5]],[[2,3,1,4],[12,3,1,4]]]},
  {l:[[[0,0,8,8]],[[2,2,6,6]],[[4,4,4,4]],[[6,6,2,2]]]},
  {l:[[[0,0,8,10]],[[2,2,6,8]],[[4,7,4,3]],[[6,8,2,2]]]}];
+// picture boards, drawn top-down: each digit is how many tiles are stacked on that spot
+const SHAPES={
+ elephant:['111.22.111','1112222111','1113223111','1112222111','11.2222.11','....22....','....22....','....2222..'],
+ coin:['..111111..','.12222221.','1221111221','1212332121','1212332121','1221111221','.12222221.','..111111..'],
+ trafficLight:['111111','123321','123321','111111','123321','123321','111111','123321','123321','111111','..22..'],
+ tiger:['11......11','1211221121','.11122111.','2211111122','1113113111','2211111122','.11122111.','..122221..','...1111...'],
+ frog:['.22....22.','2332..2332','1221111221','1111111111','1222222221','.11111111.','..111111..','11.1111.11','111.11.111'],
+ cat:['1....1....','11..11....','111111....','121121....','111111..11','.1111....1','.1221....1','122221...1','122221..11','111111111.']};
+for(const rows of Object.values(SHAPES))LAYOUTS.push({l:[1,2,3].map(h=>rows.flatMap((row,y)=>[...row].flatMap((c,x)=>+c>=h?[[x*2,y*2,1,1]]:[])))});
+// shifts by one every 10 levels, so challenge levels don't all land on the same shape
+const layoutIndex=()=>(level-1+((level-1)/10|0))%LAYOUTS.length;
 const $=id=>document.getElementById(id);
 // faces: 0-8 dots, 9-17 bamboo, 18-26 characters, 27-30 winds, 31-33 dragons, 34-37 flowers, 38-41 seasons (owls)
 const CN='一二三四五六七八九',HONOR='東南西北中發';
@@ -63,7 +74,7 @@ function newGame(isDaily){
   daily=!!isDaily;
   const today=new Date(),stamp=today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate();
   rand=daily?seeded(stamp):Math.random;
-  const lay=LAYOUTS[daily?2:(level-1)%LAYOUTS.length];
+  const lay=LAYOUTS[daily?2:layoutIndex()];
   tiles=[];
   lay.l.forEach((rects,z)=>rects.forEach(([x,y,c,r])=>{for(let j=0;j<r;j++)for(let i=0;i<c;i++)tiles.push({x:x+i*2,y:y+j*2,z});}));
   const draw=()=>fullSet().sort(()=>rand()-.5).slice(0,tiles.length/2);
@@ -167,7 +178,7 @@ function checkEnd(){
       giveChest(score,false,showCard);
       return;
     }
-    const key=daily?'best_daily':'best_'+(level-1)%LAYOUTS.length,best=store(key);
+    const key=daily?'best_daily':'best_'+layoutIndex(),best=store(key);
     const isBest=best==null||secs<best;if(isBest)store(key,secs);
     $('winStats').textContent=`Cleared in ${clock(secs)} with ${score} points.`;
     $('newBestBadge').style.display=isBest?'':'none';
