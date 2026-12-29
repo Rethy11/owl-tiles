@@ -83,3 +83,13 @@
   font-style:italic; opacity:0.75;
 }
 .tut-line-overlay{ position:absolute; inset:0; pointer-events:none; }
+
+/* level indicator (zero specificity, so .tag keeps its look) and level menu */
+:where(#levelName){background:none;border:0;padding:12px 0;font:inherit;color:inherit;cursor:pointer}
+#levelName::after{content:' ▾'}
+.level-card{width:100%}
+#levelBack{width:100%;margin-bottom:10px}
+#levelBack[hidden]{display:none}
+#levelList{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:45vh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;margin-bottom:12px;padding:3px}
+#levelList .btn{min-width:0;padding:10px 0;touch-action:pan-y}
+#levelList [aria-current]{outline:2px solid var(--accent)}
