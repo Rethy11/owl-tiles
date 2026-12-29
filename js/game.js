@@ -106,22 +106,34 @@ function pairs(){
 const progress=()=>store('level')||1;
 const noDamage=()=>!daily&&level===1&&progress()>1; // replaying level 1 leaves the lock alone
 function goToLevel(n){level=n;newGame();}
+function closeLevels(){
+  if($('levelDrop').hidden)return;
+  $('levelDrop').hidden=true;$('levelName').setAttribute('aria-expanded','false');
+  $('levelName').focus({preventScroll:true});
+}
+// dropdown under the level indicator; the clear layer behind it keeps a closing tap off the tiles
 function openLevels(){
-  const top=progress(),list=$('levelList'),back=$('levelBack');
+  const top=progress(),list=$('levelList'),back=$('levelBack'),panel=$('levelPanel');
+  const item=(b,n)=>{b.onclick=()=>{Sound.button();closeLevels();goToLevel(n);};return b;};
   list.innerHTML='';
   for(let n=1;n<top;n++){
-    const b=document.createElement('button');
-    b.className='btn';b.textContent=n;b.setAttribute('aria-label','Level '+n);
+    const b=item(document.createElement('button'),n);
+    b.type='button';b.textContent='Level '+n;
     if(n===level)b.setAttribute('aria-current','true');
-    b.onclick=()=>{Sound.button();goToLevel(n);};
     list.appendChild(b);
   }
   $('levelEmpty').hidden=top>1;
-  back.hidden=level>=top;back.textContent='Return to level '+top;
-  back.onclick=()=>{Sound.button();goToLevel(top);};
-  $('levelOverlay').classList.add('show');
-  list.scrollTop=list.scrollHeight;
+  back.hidden=level>=top;back.textContent='Return to level '+top;item(back,top);
+  $('levelDrop').hidden=false;$('levelName').setAttribute('aria-expanded','true');
+  const r=$('levelName').getBoundingClientRect();
+  panel.style.cssText=`left:${r.left}px;top:${r.bottom}px;max-height:${Math.min(320,innerHeight-r.bottom-12)}px`;
+  const current=list.querySelector('[aria-current]');
+  list.scrollTop=current?current.offsetTop-list.offsetTop:list.scrollHeight;
+  (current||list.lastElementChild||$('levelName')).focus({preventScroll:true});
 }
+$('levelDrop').addEventListener('click',e=>{if(e.target===$('levelDrop'))closeLevels();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLevels();});
+addEventListener('resize',closeLevels);
 function newGame(isDaily){
   daily=!!isDaily;
   const today=new Date(),stamp=today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate();
