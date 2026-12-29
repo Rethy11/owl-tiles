@@ -7,15 +7,47 @@ const LAYOUTS=[
  {l:[[[0,0,8,10]],[[2,2,6,8]],[[4,7,4,3]],[[6,8,2,2]]]}];
 // picture boards, drawn top-down: each digit is how many tiles are stacked on that spot
 const SHAPES={
- elephant:['111.22.111','1112222111','1113223111','1112222111','11.2222.11','....22....','....22....','....2222..'],
+ elephant:['111.22.111','1112222111','1113223111','2212222111','22.2222.22','....22....','....22....','....2222..'],
  coin:['..111111..','.12222221.','1221111221','1212332121','1212332121','1221111221','.12222221.','..111111..'],
  trafficLight:['111111','123321','123321','111111','123321','123321','111111','123321','123321','111111','..22..'],
  tiger:['11......11','1211221121','.11122111.','2211111122','1113113111','2211111122','.11122111.','..122221..','...1111...'],
  frog:['.22....22.','2332..2332','1221111221','1111111111','1222222221','.11111111.','..111111..','11.1111.11','111.11.111'],
- cat:['1....1....','11..11....','111111....','121121....','111111..11','.1111....1','.1221....1','122221...1','122221..11','111111111.']};
-for(const rows of Object.values(SHAPES))LAYOUTS.push({l:[1,2,3].map(h=>rows.flatMap((row,y)=>[...row].flatMap((c,x)=>+c>=h?[[x*2,y*2,1,1]]:[])))});
-// shifts by one every 10 levels, so challenge levels don't all land on the same shape
-const layoutIndex=()=>(level-1+((level-1)/10|0))%LAYOUTS.length;
+ cat:['1....1....','11..11....','111111....','121121....','111111..11','.1111....1','.1221....1','222222...2','222222..22','222222222.'],
+ heart:['.111..111.','1222112221','1233223321','1233333321','1223333221','.12222221.','..122221..','...1221...','....11....'],
+ tigerSide:['.1.1........','.111.......1','13111......1','211112121211','.11112121211','...112121211','...222222211','...22....22.','..22....22..'],
+ pawn:['...22...','..2332..','..2332..','...22...','..2222..','...22...','...22...','..2222..','.222222.','33333333'],
+ sunflower:['..1.111.1..','...11111...','11.22222.11','.112333211.','11123332111','.112333211.','11.22222.11','...11111...','.....2.....','...11211...','.....2.....'],
+ plus:['...222...','...222...','...222...','222222222','222222222','222222222','...222...','...222...','...222...'],
+ elephantSide:['..11111.....','.11222111111','132222111111','111222111111','11.111111111','1..11111111.','1..22....22.','21.22....22.'],
+ manekiNeko:['11.1....1.','11.11..11.','11.111111.','11.121121.','11.112211.','111.2222..','.111133111','..11133111','..11133111','..22....22'],
+ rook:['22.22.22','22222222','.222222.','..2222..','..2222..','..2222..','..2222..','.222222.','22222222'],
+ rose:['..11111..','.1222221.','122111221','121333121','121323121','121322121','122111221','.1222221.','..11111..','....2....','..11211..'],
+ minus:['3333333333','3333333333','3333333333'],
+ owl:['11......11','1111111111','1222112221','1232112321','1222332221','1111331111','2112222112','2112222112','.11222211.','..22..22..'],
+ shiba:['.1.1........','.111....111.','13111..11.11','211111111111','..1222222111','...12222211.','...22211111.','...22...22..','..22...22...'],
+ knight:['...1.1..','..11111.','.1231111','11111111','1111.111','22..1111','...22222','..22222.','.222222.','22222222'],
+ boba:['.....22.','....22..','22222222','.222222.','.222222.','.222222.','.222222.','..2222..','..2222..'],
+ equals:['2222222222','2222222222','..........','2222222222','3333333322'],
+ owlBranch:['...1..1...','...1111...','..132231..','..222211..','..222222..','..222222..','...2222...','2222222222','22......22'],
+ rhino:['1...........','1..1.1111...','1..11122111.','11.112222111','111112222111','.13111222111','...2111111.1','...22...22..','...22...22..'],
+ bishop:['...22...','..22.2..','..2.22..','..2222..','...22...','..3333..','...22...','..2222..','.222222.','33333333'],
+ egg:['...11...','..1111..','.112211.','.122221.','11233211','11233211','22233211','.222222.','..2222..'],
+ hash:['..22..22..','..22..22..','2222222222','2222222222','..22..22..','..22..22..','2222222222','2222222222','..22..22..','..22..22..'],
+ giraffe:['.1.1......','.111......','2311......','2222......','..22......','..22......','..22......','..22222222','..22222222','..22222222','..2....2..','..2....2..'],
+ queen:['2...22...2','22..22..22','222.22.222','2222222222','.22222222.','..222222..','...2222...','..222222..','2222222222'],
+ willow:['...11111...','.112222211.','11222222211','1.1.232.1.1','1.1.232.1.1','1.1..2..1.1','1.1.222.1.1','2...222...1','...22222...'],
+ dollar:['....22....','.22222222.','22..22....','22..22....','.22222222.','....22..22','....22..22','.22222222.','....22....'],
+ chessBoard:['21212121','12121212','21212121','12121212','21212121','12121212','21212121','12121212'],
+ king:['....22....','..222222..','....22....','.22.22.22.','2222222222','2222222222','.22222222.','..222222..','..222222..','2222222222'],
+ lotus:['.....1.....','....121....','.1..121..1.','.11.232.11.','.121232121.','11212321211','.112232211.','..1122211..','11111111111'],
+ cross:['22.....22','222...222','.222.222.','..22222..','...222...','..22222..','.222.222.','222...222','22.....22']};
+for(const rows of Object.values(SHAPES))LAYOUTS.push({l:[1,2,3,4,5].map(h=>rows.flatMap((row,y)=>[...row].flatMap((c,x)=>+c>=h?[[x*2,y*2,1,1]]:[])))});
+// level order: numbers are the four original layouts, names are picture boards
+const ORDER=[0,'heart','shiba',1,'pawn','sunflower','elephant','boba','plus','manekiNeko',
+ 2,'giraffe','rook','coin','frog','hash','rose','tigerSide','egg','knight',
+ 'minus','owl',3,'rhino','bishop','willow','cat','dollar','trafficLight','elephantSide',
+ 'queen','equals','owlBranch','lotus','king','tiger','cross','chessBoard'];
+const layoutIndex=()=>{const k=ORDER[(level-1)%ORDER.length];return typeof k==='number'?k:4+Object.keys(SHAPES).indexOf(k);};
 const $=id=>document.getElementById(id);
 // faces: 0-8 dots, 9-17 bamboo, 18-26 characters, 27-30 winds, 31-33 dragons, 34-37 flowers, 38-41 seasons (owls)
 const CN='一二三四五六七八九',HONOR='東南西北中發';
@@ -69,6 +101,26 @@ function pairs(){
   const set=live(),seen={},out=[];
   for(const t of set)if(isFree(t,set)){const k=key(t.face);if(seen[k])out.push([seen[k],t]);else seen[k]=t;}
   return out;
+}
+// level menu: only beaten levels are listed; store('level') is the furthest level reached
+const progress=()=>store('level')||1;
+const noDamage=()=>!daily&&level===1&&progress()>1; // replaying level 1 leaves the lock alone
+function goToLevel(n){level=n;newGame();}
+function openLevels(){
+  const top=progress(),list=$('levelList'),back=$('levelBack');
+  list.innerHTML='';
+  for(let n=1;n<top;n++){
+    const b=document.createElement('button');
+    b.className='btn';b.textContent=n;b.setAttribute('aria-label','Level '+n);
+    if(n===level)b.setAttribute('aria-current','true');
+    b.onclick=()=>{Sound.button();goToLevel(n);};
+    list.appendChild(b);
+  }
+  $('levelEmpty').hidden=top>1;
+  back.hidden=level>=top;back.textContent='Return to level '+top;
+  back.onclick=()=>{Sound.button();goToLevel(top);};
+  $('levelOverlay').classList.add('show');
+  list.scrollTop=list.scrollHeight;
 }
 function newGame(isDaily){
   daily=!!isDaily;
@@ -165,7 +217,8 @@ function say(msg){const p=$('tipPopup');p.textContent=msg;p.classList.add('show'
 function checkEnd(){
   if(!live().length){
     playing=false;endCombo(true);
-    const failed=score<target,challengeWon=target>0&&!failed;
+    // a replayed challenge level has already paid out its bonus chest
+    const replay=!daily&&level<progress(),failed=score<target,challengeWon=target>0&&!failed&&!replay,safeLock=noDamage();
     $('winTitle').textContent=failed?'Challenge failed':'Board cleared';
     $('winOwlIcon').innerHTML=owlIconHTML(failed?'sad':'happy');
     $('playAgainBtn').textContent=failed?'Try again':'Next board';
@@ -182,15 +235,15 @@ function checkEnd(){
     const isBest=best==null||secs<best;if(isBest)store(key,secs);
     $('winStats').textContent=`Cleared in ${clock(secs)} with ${score} points.`;
     $('newBestBadge').style.display=isBest?'':'none';
-    if(!daily){level++;store('level',level);}
+    if(!daily){level++;if(level>progress())store('level',level);}
     else{const won=new Set(store('trophies')||[]);won.add(new Date().toDateString());store('trophies',[...won]);$('winStats').textContent+=` Daily trophies: ${won.size} 🏆`;}
-    giveChest(score,challengeWon,showCard);
+    if(safeLock)showCard();else giveChest(score,challengeWon,showCard);
   }else if(!pairs().length){$('stuckOverlay').classList.add('show');}
 }
 // giving up on a stuck board: the points earned so far still damage the lock
 function abandonBoard(){
   $('stuckOverlay').classList.remove('show');
-  if(!score){newGame(daily);return;}
+  if(!score||noDamage()){newGame(daily);return;}
   playing=false;endCombo(false);
   giveChest(score,false,()=>newGame(daily));
 }
