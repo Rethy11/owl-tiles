@@ -144,7 +144,13 @@ function newGame(isDaily){
   const draw=()=>fullSet().sort(()=>rand()-.5).slice(0,tiles.length/2);
   safe=mustBeSafe()||Math.random()<.5;counted=false;
   // the safe deal may need a different set of pictures before it can lay one out
-  if(safe)while(!dealSafe(tiles,draw()));
+  // each picture used four times forces a lock, so safe boards use as few of those as they can
+  const spreadDraw=()=>{
+    const seen=new Set(),first=[],extra=[];
+    for(const p of fullSet().sort(()=>rand()-.5)){(seen.has(p[0])?extra:first).push(p);seen.add(p[0]);}
+    return first.concat(extra).slice(0,tiles.length/2);
+  };
+  if(safe)while(!dealSafe(tiles,spreadDraw()));
   else dealClassic(tiles,draw());
   rand=Math.random;
   endCombo(false);thaw();picked=null;score=secs=0;playing=true;
