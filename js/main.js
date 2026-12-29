@@ -1,5 +1,5 @@
 [['hintBtn',hint],['shuffleBtn',shuffle],['freezeBtn',freeze],['newBtn',()=>newGame()],['dailyBtn',()=>newGame(true)],['playAgainBtn',()=>newGame(daily)],
- ['stuckShuffleBtn',shuffle],['stuckNewBtn',abandonBoard],['chestBtn',openChest],['chestDone',closeChest],['prizeBtn',closeChest],['helpBtn',showTutorial]].forEach(([id,fn])=>$(id).addEventListener('click',()=>{Sound.button();fn();}));
+ ['stuckShuffleBtn',shuffle],['stuckNewBtn',abandonBoard],['chestBtn',openChest],['chestDone',closeChest],['prizeBtn',closeChest],['helpBtn',showTutorial],['levelName',openLevels]].forEach(([id,fn])=>$(id).addEventListener('click',()=>{Sound.button();fn();}));
 document.querySelectorAll('[data-modal-dismiss]').forEach(b=>b.addEventListener('click',()=>b.closest('.overlay').classList.remove('show')));
 $('winOwlIcon').innerHTML=owlIconHTML('happy');
 new ResizeObserver(sizeBoard).observe($('boardWrap'));
